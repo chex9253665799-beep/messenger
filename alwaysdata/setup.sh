@@ -4,25 +4,46 @@ set -euo pipefail
 ACC="$(whoami)"
 DOMAIN="${ACC}.alwaysdata.net"
 DIR="$HOME/tuwunel"
-mkdir -p "$DIR/bin" "$DIR/db" "$DIR/tmp"
+rm -rf "$DIR/tmp"; mkdir -p "$DIR/bin" "$DIR/db" "$DIR/tmp"
 cd "$DIR"
 
-echo "Скачиваю последнюю версию tuwunel..."
+echo "Скачиваю последнюю версию tuwunel (сборка со своей glibc)..."
+# Обычный бинарник требует glibc 2.38+, на хостинге старее.
+# Берём docker-сборку: в ней сервер вместе со своими системными библиотеками.
 URL=$(curl -fsSL https://api.github.com/repos/matrix-construct/tuwunel/releases/latest \
-  | grep -o '"browser_download_url": *"[^"]*x86_64-v1-linux-gnu-tuwunel\.deb"' \
+  | grep -o '"browser_download_url": *"[^"]*release-all-x86_64-v1-linux-gnu-tuwunel-docker\.tar\.gz"' \
   | head -1 | sed 's/.*"\(https[^"]*\)"/\1/')
-[ -n "$URL" ] || { echo "Не нашёл пакет в релизах"; exit 1; }
-curl -fL -o tmp/t.deb "$URL"
+[ -n "$URL" ] || { echo "Не нашёл сборку в релизах"; exit 1; }
+curl -fL -o tmp/img.tgz "$URL"
 
 cd tmp
-if command -v dpkg-deb >/dev/null; then
-  dpkg-deb -x t.deb x
-else
-  ar x t.deb && mkdir -p x && tar -xf data.tar.* -C x
-fi
-BIN=$(find x -type f -name tuwunel -perm -u+x | head -1)
+mkdir -p img root
+tar -xzf img.tgz -C img
+for L in $(grep -o 'blobs/sha256/[0-9a-f]*' img/manifest.json | sort -u); do
+  case "$(head -c4 "img/$L" | od -An -tx1 | tr -d ' ')" in
+    28b52ffd) if command -v zstd >/dev/null; then zstd -dc "img/$L" | tar -xf - -C root 2>/dev/null || true
+              else tar --zstd -xf "img/$L" -C root 2>/dev/null || true; fi ;;
+    1f8b*)    tar -xzf "img/$L" -C root 2>/dev/null || true ;;
+    *)        tar -xf "img/$L" -C root 2>/dev/null || true ;;
+  esac
+done
+
+BIN=$(find root -type f -name tuwunel | head -1)
+LIBDIR=root/usr/lib/x86_64-linux-gnu
+[ -n "$BIN" ] && [ -d "$LIBDIR" ] || { echo "Не удалось распаковать сборку (нужен zstd)"; exit 1; }
+rm -rf "$DIR/rt"; mkdir -p "$DIR/rt"
+cp -a "$LIBDIR" "$DIR/rt/lib"
 cp "$BIN" "$DIR/bin/tuwunel"; chmod 700 "$DIR/bin/tuwunel"
 cd "$DIR"; rm -rf tmp
+
+LD="$DIR/rt/lib/ld-linux-x86-64.so.2"
+[ -e "$LD" ] || { echo "Нет загрузчика ld-linux в сборке"; exit 1; }
+cat > "$DIR/tw" <<TW
+#!/usr/bin/env bash
+exec "$LD" --library-path "$DIR/rt/lib" "$DIR/bin/tuwunel" "\$@"
+TW
+chmod 700 "$DIR/tw"
+echo "Проверка: $("$DIR/tw" --version 2>&1 | head -1)"
 
 # Секрет для регистрации (знает только админ)
 [ -f secret ] || openssl rand -hex 24 > secret
@@ -49,7 +70,7 @@ new_user_displayname_suffix = ""
 client = "https://$DOMAIN"
 CFG
 chmod 600 tuwunel.toml
-exec "$DIR/bin/tuwunel" -c "$DIR/tuwunel.toml"
+exec "$DIR/tw" -c "$DIR/tuwunel.toml"
 RUN
 chmod 700 run.sh
 
