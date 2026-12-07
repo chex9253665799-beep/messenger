@@ -30,7 +30,12 @@ tar -xzf img.tgz -C img
 for L in $(grep -o 'blobs/sha256/[0-9a-f]*' img/manifest.json | sort -u); do
   case "$(head -c4 "img/$L" | od -An -tx1 | tr -d ' ')" in
     28b52ffd) if command -v zstd >/dev/null; then zstd -dc "img/$L" | tar -xf - -C root 2>/dev/null || true
-              else tar --zstd -xf "img/$L" -C root 2>/dev/null || true; fi ;;
+              else
+                # zstd нет — распаковываем Python-модулем во временной папке
+                [ -d py ] || python3 -m pip install --quiet --disable-pip-version-check --target py zstandard
+                PYTHONPATH=py python3 -c 'import sys,zstandard; zstandard.ZstdDecompressor().copy_stream(open(sys.argv[1],"rb"), sys.stdout.buffer)' "img/$L" \
+                  | tar -xf - -C root 2>/dev/null || true
+              fi ;;
     1f8b*)    tar -xzf "img/$L" -C root 2>/dev/null || true ;;
     *)        tar -xf "img/$L" -C root 2>/dev/null || true ;;
   esac
@@ -38,7 +43,7 @@ done
 
 BIN=$(find root -type f -name tuwunel | head -1)
 LIBDIR=root/usr/lib/x86_64-linux-gnu
-[ -n "$BIN" ] && [ -d "$LIBDIR" ] || { echo "Не удалось распаковать сборку (нужен zstd)"; exit 1; }
+[ -n "$BIN" ] && [ -d "$LIBDIR" ] || { echo "Не удалось распаковать сборку "; exit 1; }
 rm -rf "$DIR/rt"; mkdir -p "$DIR/rt"
 cp -a "$LIBDIR" "$DIR/rt/lib"
 cp "$BIN" "$DIR/bin/tuwunel"; chmod 700 "$DIR/bin/tuwunel"
