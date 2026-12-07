@@ -14,9 +14,15 @@ echo "Скачиваю последнюю версию tuwunel (сборка с�
 TAG=$(curl -fsSI https://github.com/matrix-construct/tuwunel/releases/latest \
   | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}' | sed 's#.*/tag/##' | tail -1) || true
 [ -n "$TAG" ] || TAG="v1.9.4"
-echo "Версия: $TAG"
-URL="https://github.com/matrix-construct/tuwunel/releases/download/${TAG}/${TAG}-release-all-x86_64-v1-linux-gnu-tuwunel-docker.tar.gz"
-curl -fL -o tmp/img.tgz "$URL"
+# Имя файла берём со страницы релиза (оно меняется от версии к версии)
+NAME=$(curl -fsSL "https://github.com/matrix-construct/tuwunel/releases/expanded_assets/${TAG}" \
+  | grep -o '[^"/]*x86_64-v1-linux-gnu[^"/]*docker\.tar\.gz' | grep -v debuginfo | grep -- '-all-' | head -1) || true
+if [ -z "$NAME" ]; then
+  TAG="v1.9.4"; NAME="v1.9.4-release-all-x86_64-v1-linux-gnu-tuwunel-docker.tar.gz"
+fi
+echo "Версия: $TAG ($NAME)"
+URL="https://github.com/matrix-construct/tuwunel/releases/download/${TAG}/${NAME}"
+curl -fL -o tmp/img.tgz "$URL" || { echo "Не скачалось: $URL"; exit 1; }
 
 cd tmp
 mkdir -p img root
