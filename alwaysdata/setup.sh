@@ -42,18 +42,24 @@ for L in $(grep -o 'blobs/sha256/[0-9a-f]*' img/manifest.json | sort -u); do
 done
 
 BIN=$(find root -type f -name tuwunel | head -1)
-LIBDIR=root/usr/lib/x86_64-linux-gnu
-[ -n "$BIN" ] && [ -d "$LIBDIR" ] || { echo "Не удалось распаковать сборку "; exit 1; }
-rm -rf "$DIR/rt"; mkdir -p "$DIR/rt"
-cp -a "$LIBDIR" "$DIR/rt/lib"
+[ -n "$BIN" ] || { echo "В сборке не найден tuwunel"; exit 1; }
 cp "$BIN" "$DIR/bin/tuwunel"; chmod 700 "$DIR/bin/tuwunel"
+mkdir -p "$DIR/rt"
+CA=$(find root -name ca-certificates.crt | head -1)
+[ -n "$CA" ] && cp "$CA" "$DIR/rt/ca.crt"
+LIBDIR=root/usr/lib/x86_64-linux-gnu
+if [ -e "$LIBDIR/ld-linux-x86-64.so.2" ]; then
+  rm -rf "$DIR/rt/lib"; cp -a "$LIBDIR" "$DIR/rt/lib"
+  RUNCMD="\"$DIR/rt/lib/ld-linux-x86-64.so.2\" --library-path \"$DIR/rt/lib\" \"$DIR/bin/tuwunel\""
+else
+  RUNCMD="\"$DIR/bin/tuwunel\""   # статическая сборка, библиотеки не нужны
+fi
 cd "$DIR"; rm -rf tmp
 
-LD="$DIR/rt/lib/ld-linux-x86-64.so.2"
-[ -e "$LD" ] || { echo "Нет загрузчика ld-linux в сборке"; exit 1; }
 cat > "$DIR/tw" <<TW
 #!/usr/bin/env bash
-exec "$LD" --library-path "$DIR/rt/lib" "$DIR/bin/tuwunel" "\$@"
+export SSL_CERT_FILE="\${SSL_CERT_FILE:-$DIR/rt/ca.crt}"
+exec $RUNCMD "\$@"
 TW
 chmod 700 "$DIR/tw"
 echo "Проверка: $("$DIR/tw" --version 2>&1 | head -1)"
