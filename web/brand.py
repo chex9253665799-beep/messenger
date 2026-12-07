@@ -61,6 +61,9 @@ ua = src / "src/app/utils/user-agent.ts"
 if ua.exists():
     ua.write_text(ua.read_text(encoding="utf-8").replace("Cinny Web", f"{NAME} Web"), encoding="utf-8")
 
+# Сообщения «пузырями», как в Telegram/WhatsApp
+sub("src/app/state/settings.ts", "messageLayout: 0,", "messageLayout: 2,")
+
 # 4. Иконки и логотип
 for f in (WEB / "icons").glob("android-chrome-*.png"):
     shutil.copy(f, src / "public/res/android" / f.name)
