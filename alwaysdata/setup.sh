@@ -10,10 +10,12 @@ cd "$DIR"
 echo "Скачиваю последнюю версию tuwunel (сборка со своей glibc)..."
 # Обычный бинарник требует glibc 2.38+, на хостинге старее.
 # Берём docker-сборку: в ней сервер вместе со своими системными библиотеками.
-URL=$(curl -fsSL https://api.github.com/repos/matrix-construct/tuwunel/releases/latest \
-  | grep -o '"browser_download_url": *"[^"]*release-all-x86_64-v1-linux-gnu-tuwunel-docker\.tar\.gz"' \
-  | head -1 | sed 's/.*"\(https[^"]*\)"/\1/')
-[ -n "$URL" ] || { echo "Не нашёл сборку в релизах"; exit 1; }
+# Версию узнаём по редиректу страницы релизов (без API: у него лимит запросов)
+TAG=$(curl -fsSI https://github.com/matrix-construct/tuwunel/releases/latest \
+  | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}' | sed 's#.*/tag/##' | tail -1) || true
+[ -n "$TAG" ] || TAG="v1.9.4"
+echo "Версия: $TAG"
+URL="https://github.com/matrix-construct/tuwunel/releases/download/${TAG}/${TAG}-release-all-x86_64-v1-linux-gnu-tuwunel-docker.tar.gz"
 curl -fL -o tmp/img.tgz "$URL"
 
 cd tmp
