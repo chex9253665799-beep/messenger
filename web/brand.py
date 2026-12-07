@@ -124,6 +124,30 @@ def recolor():
         "classNames: ['silver-theme', silverTheme, onLightFontWeight, 'prism-light'],")
 recolor()
 
+# Русский интерфейс: тексты в исходниках Cinny зашиты прямо в разметку,
+# поэтому меняем их по словарю web/ru.tsv — только текст между тегами и подписи полей.
+def translate():
+    pairs = []
+    for line in (WEB / "ru.tsv").read_text(encoding="utf-8").splitlines():
+        if "\t" in line:
+            en, ru = line.split("\t", 1)
+            pairs.append((en.strip(), ru.strip()))
+    pairs.sort(key=lambda x: -len(x[0]))
+    total = 0
+    for f in (src / "src").rglob("*.tsx"):
+        t = f.read_text(encoding="utf-8")
+        orig = t
+        for en, ru in pairs:
+            words = r"\s+".join(re.escape(w) for w in en.split())
+            t, n1 = re.subn(r"(>\s*)" + words + r"(\s*<)", lambda m: m.group(1) + ru + m.group(2), t)
+            t, n2 = re.subn(r'\b((?:placeholder|title|aria-label|label|alt)=")' + words + '"',
+                            lambda m: m.group(1) + ru + '"', t)
+            total += n1 + n2
+        if t != orig:
+            f.write_text(t, encoding="utf-8")
+    print(f"Переведено строк интерфейса: {total}")
+translate()
+
 # 4. Иконки и логотип
 for f in (WEB / "icons").glob("android-chrome-*.png"):
     shutil.copy(f, src / "public/res/android" / f.name)

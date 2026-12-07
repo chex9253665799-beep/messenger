@@ -1,0 +1,506 @@
+Account Data	Данные аккаунта
+Save	Сохранить
+Cancel	Отмена
+JSON Content	Содержимое JSON
+Edit	Изменить
+Developer Tools	Инструменты разработчика
+Authentication	Подтверждение
+Choose an authentication method to perform this action.	Выберите способ подтверждения для этого действия.
+Continue with Password	Продолжить с паролем
+Continue with SSO	Продолжить через SSO
+Downloading	Загрузка
+Restore Backup	Восстановить из копии
+No key backup has been configured.	Резервная копия ключей не настроена.
+Cannot start key backup because the backup could not be verified.	Не удаётся запустить копирование ключей: копию не удалось проверить.
+Encryption Backup	Резервная копия ключей
+Backup Details	Сведения о копии
+Notice	Примечание
+This feature is under testing and may change over time.	Функция в тестировании и может измениться.
+Beta	Бета
+Incoming Call	Входящий звонок
+Your homeserver does not support calling.	Ваш сервер пока не поддерживает звонки.
+Your browser does not support WebRTC, which is required for calling.	Ваш браузер не поддерживает WebRTC, необходимый для звонков.
+Answer	Ответить
+Close	Закрыть
+Please accept the request from other device.	Подтвердите запрос на другом устройстве.
+Click accept to start the verification process.	Нажмите «Принять», чтобы начать проверку.
+Accept	Принять
+Verification request has been accepted.	Запрос на проверку принят.
+Confirm the emoji below are displayed on both devices, in the same order:	Убедитесь, что эти смайлики показаны на обоих устройствах в том же порядке:
+They Match	Совпадают
+Do not Match	Не совпадают
+Your device is verified.	Устройство подтверждено.
+Okay	Хорошо
+Device Verification	Проверка устройств
+Setup progress	Ход настройки
+Generate a	Создайте
+Recovery Key	ключ восстановления
+Continue	Продолжить
+Authentication steps to perform this action are not supported by client.	Приложение не поддерживает нужный способ подтверждения.
+Store the Recovery Key in a safe place for future use, as you will need it to verify your identity if you do not have access to other devices.	Сохраните ключ восстановления в надёжном месте: без него не получится подтвердить себя, если нет доступа к другим устройствам.
+Download	Скачать
+Copy	Копировать
+Setup Device Verification	Настроить проверку устройств
+Reset Device Verification	Сбросить проверку устройств
+Resetting device verification is permanent.	Сброс проверки устройств необратим.
+Recovery Passphrase	Фраза восстановления
+Reset	Сбросить
+Remove	Удалить
+Logout	Выйти
+You’re about to log out. Are you sure?	Вы выходите из аккаунта. Уверены?
+Unverified Device	Неподтверждённое устройство
+Alert	Внимание
+Device verified!	Устройство подтверждено!
+Verify Manually	Подтвердить вручную
+Failed to load PDF	Не удалось загрузить PDF
+Retry	Повторить
+Previous	Назад
+Jump To Page	Перейти к странице
+Next	Далее
+Zoom Out	Уменьшить
+Zoom In	Увеличить
+Page Number	Номер страницы
+Sticker	Стикер
+Image	Изображение
+Video	Видео
+Audio	Аудио
+File	Файл
+Verify	Подтвердить
+Exit	Выход
+About	О приложении
+Powered by Matrix	Работает на Matrix
+Enter	Ввод
+No Suggestions	Нет вариантов
+Please provide the user ID and hit Enter.	Введите ID пользователя и нажмите Enter.
+Founders	Основатели
+@username:server	@логин:сервер
+Restricted	Ограниченный
+Only member of parent space can join.	Войти могут только участники родительского пространства.
+Private	Закрытый
+Only people with invite can join.	Войти можно только по приглашению.
+Public	Открытый
+Anyone with the address can join.	Войти может любой, кто знает адрес.
+Pick an unique address to make it discoverable.	Придумайте уникальный адрес, чтобы комнату можно было найти.
+This address is already taken. Please select a different one.	Этот адрес занят, выберите другой.
+Chat Room	Чат
+- Messages, photos, and videos.	— сообщения, фото и видео.
+Voice Room	Голосовая комната
+- Live audio and video conversations.	— живые аудио- и видеоразговоры.
+Versions	Версии
+Version	Версия
+Send a message...	Сообщение…
+Emojis	Эмодзи
+Rooms	Комнаты
+Mentions	Упоминания
+Recent	Недавние
+No Sticker Packs!	Нет наборов стикеров!
+Add stickers from user, room or space settings.	Добавьте стикеры в настройках профиля, комнаты или пространства.
+React	Реакция
+Emoji	Эмодзи
+Decrypt message event to view.	Расшифруйте сообщение, чтобы прочитать.
+Waiting for message to be decrypted...	Ожидание расшифровки сообщения…
+Seen by	Просмотрели
+Image Editor	Редактор изображений
+Failed to apply changes! Please try again.	Не удалось применить изменения. Попробуйте ещё раз.
+Changes saved! Apply when ready.	Изменения сохранены. Примените, когда будете готовы.
+Apply Changes	Применить
+Pack	Набор
+Images	Изображения
+Select	Выбрать
+Images Usage	Использование изображений
+Upload Images	Загрузить изображения
+Emojis & Stickers	Эмодзи и стикеры
+Undo	Отменить
+Shortcode:	Код:
+Body:	Текст:
+Pack Avatar	Обложка набора
+Upload	Загрузить
+Name	Название
+Attribution	Автор
+Invite	Пригласить
+User ID	ID пользователя
+Join with Address	Войти по адресу
+Enter public address to join the community. Addresses looks like:	Введите адрес сообщества. Адрес выглядит так:
+Address	Адрес
+Invalid Address	Неверный адрес
+Open	Открыть
+Leave Room	Покинуть комнату
+Are you sure you want to leave this room?	Точно покинуть эту комнату?
+Leave Space	Покинуть пространство
+Are you sure you want to leave this space?	Точно покинуть это пространство?
+This message has been deleted	Сообщение удалено
+Sent	Отправлено
+Unsupported message	Неподдерживаемое сообщение
+Failed to load message	Не удалось загрузить сообщение
+Broken message	Повреждённое сообщение
+Empty message	Пустое сообщение
+Open Location	Открыть место
+Failed to load file!	Не удалось загрузить файл!
+Open File	Открыть файл
+Open PDF	Открыть PDF
+View	Просмотр
+Spoiler	Спойлер
+Failed to load image!	Не удалось загрузить изображение!
+Watch	Смотреть
+Failed to load video!	Не удалось загрузить видео!
+Space	Пространство
+View Error	Показать ошибку
+Join Error	Ошибка входа
+Invite Member	Пригласить участника
+Open Old Room	Открыть старую комнату
+Copy All	Копировать всё
+Day	День
+Month	Месяц
+Year	Год
+Hour	Час
+Minutes	Минуты
+Period	Период
+Email	Почта
+Send Verification Email	Отправить письмо для проверки
+Sending verification email...	Отправка письма…
+Verification Request Sent	Запрос отправлен
+Provide Email	Укажите почту
+Reset encryption identity	Сбросить ключи шифрования
+Open account dashboard	Открыть кабинет аккаунта
+Account Password	Пароль аккаунта
+To perform this action you need to authenticate yourself by entering you account password.	Для этого действия введите пароль от аккаунта.
+Password	Пароль
+Please check the box below to proceed.	Отметьте галочку ниже, чтобы продолжить.
+Invalid Data	Неверные данные
+Registration Token	Код регистрации
+SSO Login	Вход через SSO
+Files	Файлы
+Send	Отправить
+Upload Failed	Ошибка загрузки
+Retry Upload	Загрузить снова
+Cancel Upload	Отменить загрузку
+Manage Powers	Права участников
+Self Demotion	Понижение себя
+You are about to demote yourself! You will not be able to regain this power yourself. Are you sure?	Вы понижаете свои права и не сможете вернуть их сами. Уверены?
+Demote	Понизить
+Shared Power	Равные права
+Promote	Повысить
+Copy Server	Копировать сервер
+Explore Community	Обзор сообщества
+Open in Browser	Открыть в браузере
+Copy User ID	Копировать ID
+Copy User Link	Копировать ссылку
+Share	Поделиться
+Spaces	Пространства
+Direct Messages	Личные сообщения
+Blocked User	Заблокирован
+You do not receive any messages or invites from this user.	Вы не получаете сообщений и приглашений от этого пользователя.
+Activity	Активность
+Kicked User	Исключён
+Kicked by:	Исключил:
+Reason:	Причина:
+No Reason Provided.	Причина не указана.
+Banned User	Забанен
+Banned by:	Забанил:
+Unban	Разбанить
+Invited User	Приглашён
+Invited by:	Пригласил:
+Cancel Invite	Отменить приглашение
+Moderation	Модерация
+Invite to Room	Пригласить в комнату
+Kick from Room	Исключить из комнаты
+Ban from Room	Забанить в комнате
+Message	Написать
+Add Existing	Добавить существующую
+Search	Поиск
+Reactions	Реакции
+Settings	Настройки
+End	Завершить
+Collapse	Свернуть
+Voice chat’s empty — Be the first to hop in!	В голосовом чате пусто — зайдите первым!
+Already in another call — End the current call to join!	Вы уже в другом звонке — завершите его, чтобы войти.
+Participant	Участник
+Join	Войти
+Clear	Очистить
+By User	По пользователю
+Members	Участники
+No Members	Нет участников
+Filter	Фильтр
+Activity Types	Типы событий
+By Type	По типу
+removed the room name	удалил(а) название комнаты
+changed the room name from	изменил(а) название комнаты с
+set the room name to	назвал(а) комнату
+removed the room topic	удалил(а) тему комнаты
+changed the room topic from	изменил(а) тему комнаты с
+set the room topic to	установил(а) тему комнаты
+turned on end-to-end encryption	включил(а) сквозное шифрование
+changed their profile picture	сменил(а) аватар
+removed their profile picture	удалил(а) аватар
+changed their profile	изменил(а) профиль
+removed their display name	удалил(а) имя
+set their display name to	установил(а) имя
+changed their display name from	сменил(а) имя с
+accepted the invitation	принял(а) приглашение
+joined the room	вошёл(ла) в комнату
+asked to join the room	просится в комнату
+rejected the invitation	отклонил(а) приглашение
+withdrew their request to join	отозвал(а) заявку
+left the room	вышел(ла) из комнаты
+changed the room permissions	изменил(а) права в комнате
+Actions	Действия
+Events	События
+Room Avatar	Аватар комнаты
+Add New	Добавить
+Options	Параметры
+Data	Данные
+Room ID	ID комнаты
+Create	Создать
+Packs	Наборы
+No Packs	Нет наборов
+Delete	Удалить
+New Pack	Новый набор
+No Addresses	Нет адресов
+Main	Основной
+Publish	Опубликовать
+Published	Опубликован
+Enabled	Включено
+Enable	Включить
+Enable Encryption	Включить шифрование
+Are you sure? Once enabled, encryption cannot be disabled!	Уверены? Включённое шифрование нельзя отключить!
+Enable E2E Encryption	Включить сквозное шифрование
+Room Encryption	Шифрование комнаты
+Message History Visibility	Видимость истории
+Avatar	Аватар
+Topic	Тема
+Profile	Профиль
+This action is irreversible!	Это действие необратимо!
+Upgrade	Обновить
+Scroll to Top	Наверх
+Users	Пользователи
+Power Levels	Уровни прав
+Color	Цвет
+Power	Права
+Icon	Значок
+Import	Импорт
+Permissions	Разрешения
+Bot	Бот
+Please enter a valid User ID.	Введите корректный ID пользователя.
+End-to-End Encryption	Сквозное шифрование
+Type	Тип
+Access	Доступ
+Advanced Options	Дополнительно
+Knock to Join	Вход по заявке
+New Space	Новое пространство
+Leave	Выйти
+Space Settings	Настройки пространства
+More Options	Ещё
+Unknown	Неизвестно
+Suggested	Рекомендуемые
+Open Room	Открыть комнату
+No Rooms	Нет комнат
+This space does not contains rooms yet.	В этом пространстве пока нет комнат.
+Error	Ошибка
+Existing Room	Существующая комната
+Add Room	Добавить комнату
+Existing Space	Существующее пространство
+Add Space	Добавить пространство
+No results found for	Ничего не найдено по запросу
+Search Messages	Поиск сообщений
+Sort by	Сортировка
+Relevance	По релевантности
+No match found!	Ничего не найдено!
+Deselect All	Снять выделение
+Select Rooms	Выбрать комнаты
+Global	Везде
+Search for keyword	Поиск по слову
+Chat	Чат
+Commands	Команды
+Drag and drop files here or click for selection dialog	Перетащите файлы сюда или нажмите для выбора
+Type name...	Введите имя…
+Failed to send message.	Не удалось отправить сообщение.
+Open New Room	Открыть новую комнату
+Join New Room	Войти в новую комнату
+You do not have permission to post in this room	У вас нет прав писать в этой комнате
+Mark as Read	Прочитано
+Notifications	Уведомления
+Copy Link	Копировать ссылку
+Room Settings	Настройки комнаты
+Jump to Time	Перейти ко времени
+Start Call	Позвонить
+Voice	Голос
+Call	Звонок
+Pinned Messages	Закреплённые
+Threads	Ветки
+No one is typing...	Никто не печатает…
+Jump to Latest	К последним
+New	Новое
+Jump to Unread	К непрочитанным
+Time	Время
+Date	Дата
+Today	Сегодня
+Yesterday	Вчера
+Beginning	Начало
+Open Timeline	Открыть ленту
+View Reactions	Реакции
+Read Receipts	Прочтения
+View Source	Исходный код события
+Delete Message	Удалить сообщение
+This action is irreversible! Are you sure that you want to delete this message?	Это необратимо! Точно удалить сообщение?
+Failed to delete message! Please try again.	Не удалось удалить сообщение. Попробуйте ещё раз.
+Report Message	Пожаловаться
+Reason	Причина
+Message has been reported to server.	Жалоба отправлена на сервер.
+Report	Пожаловаться
+Add Reaction	Добавить реакцию
+Reply	Ответить
+Reply in Thread	Ответить в ветке
+Edit Message	Изменить сообщение
+Edit message...	Изменить сообщение…
+Draft:	Черновик:
+Last reply by	Последний ответ:
+View Thread	Открыть ветку
+Failed to load message!	Не удалось загрузить сообщение!
+No Pinned Messages	Нет закреплённых сообщений
+Thread	Ветка
+No permission	Нет прав
+A Thread Begins	Начало ветки
+No Threads Yet	Веток пока нет
+Threads will appear here.	Здесь появятся ветки.
+General	Общие
+Addresses	Адреса
+Yet another matrix client.	Свой защищённый мессенджер.
+Source Code	Исходный код
+Support	Поддержать
+Clear Cache	Очистить кэш
+Credits	Благодарности
+Clear Cache & Reload	Очистить кэш и перезагрузить
+Account	Аккаунт
+Contact Information	Контакты
+Email Address	Электронная почта
+Block	Заблокировать
+Blocked Users	Заблокированные
+Select User	Выбрать пользователя
+Remove Avatar	Удалить аватар
+Are you sure you want to remove profile avatar?	Точно удалить аватар?
+Display Name	Имя
+Access Token	Токен доступа
+Device ID:	ID устройства:
+IP Address:	IP-адрес:
+Encryption Key:	Ключ шифрования:
+Devices	Устройства
+Security	Безопасность
+Current	Текущее
+New Password	Новый пароль
+Confirm Password	Повторите пароль
+Export	Экспорт
+Decrypt	Расшифровать
+Local Backup	Локальная копия
+Export Messages Data	Экспорт ключей сообщений
+Import Messages Data	Импорт ключей сообщений
+Others	Другие
+Unverified	Не подтверждено
+Verified	Подтверждено
+Steps to verify from other device.	Как подтвердить с другого устройства.
+Open your other verified device.	Откройте другое подтверждённое устройство.
+Initiate verification.	Начните проверку.
+Appearance	Оформление
+Formatting	Форматирование
+Date & Time	Дата и время
+Room List	Список комнат
+Editor	Редактор
+Messages	Сообщения
+Light Theme:	Светлая тема:
+Dark Theme:	Тёмная тема:
+System Theme	Как в системе
+Theme	Тема
+Monochrome Mode	Монохромный режим
+Page Zoom	Масштаб
+Date Format	Формат даты
+24-Hour Time Format	24-часовой формат
+Room Avatars	Аватары комнат
+Sort by Activity	Сортировать по активности
+ENTER for Newline	Enter — новая строка
+Markdown Formatting	Разметка Markdown
+Hide Typing & Read Receipts	Скрывать «печатает» и прочтения
+Message Layout	Вид сообщений
+Align Own Messages Right	Свои сообщения справа
+Message Spacing	Отступы между сообщениями
+Disable Media Auto Load	Не загружать медиа автоматически
+Url Preview	Превью ссылок
+Url Preview in Encrypted Room	Превью ссылок в зашифрованных комнатах
+Show Hidden Events	Показывать скрытые события
+All Messages	Все сообщения
+1-to-1 Chats	Личные чаты
+Keyword Messages	Сообщения со словами
+Special Messages	Особые сообщения
+Unexpected Error!	Непредвиденная ошибка!
+System	Система
+Show desktop notifications when message arrive.	Показывать уведомления о новых сообщениях.
+Email Notification	Уведомления на почту
+Desktop Notifications	Уведомления на экране
+Notification Sound	Звук уведомлений
+Last used	Последний вход
+Welcome to Cinny	Добро пожаловать в «Сатурн»
+Choose an account to continue.	Выберите аккаунт.
+Accounts	Аккаунты
+Add Account	Добавить аккаунт
+Do not have an account?	Нет аккаунта?
+Register	Регистрация
+Loading Configurations	Загрузка настроек
+Failed to load client configuration file.	Не удалось загрузить файл настроек.
+Page not found	Страница не найдена
+Homeserver	Сервер
+Login	Вход
+Hint	Подсказка
+Username:	Логин:
+Username	Логин
+Forget Password?	Забыли пароль?
+Terms and Conditions	Условия использования
+Registration has been disabled on this homeserver.	Регистрация на этом сервере отключена.
+You have been rate-limited! Please try after some time.	Слишком много попыток. Попробуйте позже.
+Already have an account?	Уже есть аккаунт?
+Reset Password	Сбросить пароль
+Remember your password?	Вспомнили пароль?
+Clear Cache and Reload	Очистить кэш и перезагрузить
+Preparing to download your conversations...	Подготовка к загрузке переписки…
+Download complete. Saving conversations...	Загрузка завершена. Сохранение…
+Looking for server...	Поиск сервера…
+Unable to connect to the homeserver. The homeserver or your internet connection may be down.	Нет связи с сервером. Возможно, нет интернета или сервер недоступен.
+Connection Lost! Reconnecting...	Связь потеряна. Переподключение…
+Create Space	Создать пространство
+No Direct Messages	Нет личных сообщений
+You do not have any direct messages yet.	У вас пока нет личных сообщений.
+Direct Message	Личное сообщение
+Create Chat	Новый чат
+Chats	Чаты
+Add Server	Добавить сервер
+Server Name	Имя сервера
+Featured	Рекомендуемое
+Servers	Серверы
+Previous Page	Предыдущая
+Next Page	Следующая
+Create Room	Создать комнату
+Home	Главная
+You do not have any rooms yet.	У вас пока нет комнат.
+Explore Community Rooms	Обзор комнат
+Message Search	Поиск по сообщениям
+Invites	Приглашения
+Inbox	Входящие
+Encrypted	Зашифровано
+Decline	Отклонить
+From:	От:
+Primary	Основные
+Spam	Спам
+Decline All	Отклонить все
+Block All	Заблокировать всех
+No Invites	Нет приглашений
+No Spam Invites	Нет спама
+Notification Messages	Уведомления
+All Notifications	Все уведомления
+Highlighted	Важные
+No Notifications	Нет уведомлений
+Build a space for your community.	Создайте пространство для своей команды.
+Become a part of existing community.	Присоединитесь к существующему сообществу.
+Manage Accounts	Аккаунты
+User Settings	Настройки
+Switch Accounts	Сменить аккаунт
+Unpin	Открепить
+Lobby	Лобби
+Toggle Wrap	Перенос строк
+Click to see image	Нажмите, чтобы увидеть изображение
