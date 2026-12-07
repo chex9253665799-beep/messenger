@@ -50,7 +50,7 @@ html = html.replace('lang="en"', 'lang="ru"')
 
 man = json.loads((src / "public/manifest.json").read_text(encoding="utf-8"))
 man.update(name=NAME, short_name=NAME, description="Свой мессенджер", lang="ru",
-           theme_color="#1b1d3a", background_color="#ffffff", start_url="./", scope="./")
+           theme_color="#7C4DFF", background_color="#ffffff", start_url="./", scope="./")
 (src / "public/manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
 
 sub("src/app/components/splash-screen/SplashScreen.tsx", "            Cinny\n", f"            {NAME}\n")
@@ -63,6 +63,66 @@ if ua.exists():
 
 # Сообщения «пузырями», как в Telegram/WhatsApp
 sub("src/app/state/settings.ts", "messageLayout: 0,", "messageLayout: 2,")
+
+# Фирменные цвета «Сатурна» (фиолетовый → розовый, как значок)
+def recolor():
+    p = src / "src/colors.css.ts"
+    t = p.read_text(encoding="utf-8")
+    a = t.find("export const silverTheme = createTheme(color, {")
+    b = t.find("  Secondary: {", a)
+    if a < 0 or b < 0:
+        problems.append("colors.css.ts: не найдена светлая тема")
+        return
+    light = """export const silverTheme = createTheme(color, {
+  Background: {
+    Container: '#F3F0FA',
+    ContainerHover: '#EBE6F7',
+    ContainerActive: '#E2DCF3',
+    ContainerLine: '#D8D0EE',
+    OnContainer: '#1B1636',
+  },
+
+  Surface: {
+    Container: '#FFFFFF',
+    ContainerHover: '#F6F3FD',
+    ContainerActive: '#EEE9FA',
+    ContainerLine: '#E4DDF6',
+    OnContainer: '#1B1636',
+  },
+
+  SurfaceVariant: {
+    Container: '#F1ECFC',
+    ContainerHover: '#E8E1FA',
+    ContainerActive: '#DFD6F7',
+    ContainerLine: '#D5CBF3',
+    OnContainer: '#1B1636',
+  },
+
+  Primary: {
+    Main: '#7C4DFF',
+    MainHover: '#6F40F5',
+    MainActive: '#6436EA',
+    MainLine: '#5A2EDC',
+    OnMain: '#FFFFFF',
+    Container: '#E9E0FF',
+    ContainerHover: '#DFD3FF',
+    ContainerActive: '#D5C6FF',
+    ContainerLine: '#CAB8FF',
+    OnContainer: '#3A1C99',
+  },
+
+"""
+    t = t[:a] + light + t[b:]
+    # тёмная тема: акцент розово-фиолетовый
+    t = t.replace("Main: '#BDB6EC'", "Main: '#C9A7FF'").replace("MainHover: '#B2AAE9'", "MainHover: '#BE98FF'") \
+         .replace("MainActive: '#ADA3E8'", "MainActive: '#B48AFF'").replace("MainLine: '#A79DE6'", "MainLine: '#AA7DFF'") \
+         .replace("OnMain: '#2C2843'", "OnMain: '#241446'").replace("Container: '#413C65'", "Container: '#3A2A66'")
+    p.write_text(t, encoding="utf-8")
+    # светлая тема по умолчанию = наша
+    sub("src/app/hooks/useTheme.ts",
+        "classNames: [lightTheme, onLightFontWeight, 'prism-light'],",
+        "classNames: ['silver-theme', silverTheme, onLightFontWeight, 'prism-light'],")
+recolor()
 
 # 4. Иконки и логотип
 for f in (WEB / "icons").glob("android-chrome-*.png"):
