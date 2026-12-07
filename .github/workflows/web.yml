@@ -1,4 +1,4 @@
-name: Сборка веб-приложения «Серёга»
+name: Сборка веб-приложения «Сатурн»
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
         with:
           node-version-file: cinny/.node-version
 
-      - name: Оформление «Серёга»
+      - name: Оформление «Сатурн»
         working-directory: cinny
         run: python3 ../web/brand.py ../web "$SERVER"
 
@@ -38,7 +38,7 @@ jobs:
           rm -f dist/netlify.toml
           find dist -name '*.map' -delete          # исходные карты не нужны на сервере
           cp LICENSE dist/LICENSE-cinny-AGPL.txt
-          tar -czf ../serega-web.tar.gz -C dist .
+          tar -czf ../saturn-web.tar.gz -C dist .
           du -sh dist
 
       - name: Публикация
@@ -46,7 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="web-${{ github.run_number }}"
-          gh release create "$TAG" serega-web.tar.gz \
-            --title "Серёга веб $TAG" \
+          gh release create "$TAG" saturn-web.tar.gz \
+            --title "Сатурн веб $TAG" \
             --notes "Сборка на базе Cinny $CINNY_TAG (AGPL-3.0). Исходники изменений: папка web/." \
             --latest

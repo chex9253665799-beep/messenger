@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Ставит/обновляет веб-приложение «Серёга» в ~/serega-web. Запуск: bash deploy-web.sh
+# Ставит/обновляет веб-приложение «Сатурн» в ~/saturn-web. Запуск: bash deploy-web.sh
 set -euo pipefail
-URL="https://github.com/chex9253665799-beep/messenger/releases/latest/download/serega-web.tar.gz"
-DST="$HOME/serega-web"
-TMP="$HOME/.serega-web-new"
+URL="https://github.com/chex9253665799-beep/messenger/releases/latest/download/saturn-web.tar.gz"
+DST="$HOME/saturn-web"
+TMP="$HOME/.saturn-web-new"
 rm -rf "$TMP"; mkdir -p "$TMP"
 echo "Скачиваю последнюю сборку..."
 curl -fL "$URL" | tar -xz -C "$TMP"

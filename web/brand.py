@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Превращает исходники Cinny в «Серёгу»: название, иконки, звуки, только свой сервер.
+"""Превращает исходники Cinny в «Сатурн»: название, иконки, звуки, только свой сервер.
 
 Запуск из папки с исходниками Cinny:  python3 brand.py <папка web/> <сервер>
 """
@@ -8,7 +8,7 @@ from pathlib import Path
 
 WEB = Path(sys.argv[1]).resolve()
 SERVER = sys.argv[2]
-NAME = "Серёга"
+NAME = "Сатурн"
 BASE = "/chat/"
 src = Path(".")
 problems = []
@@ -50,7 +50,7 @@ html = html.replace('lang="en"', 'lang="ru"')
 
 man = json.loads((src / "public/manifest.json").read_text(encoding="utf-8"))
 man.update(name=NAME, short_name=NAME, description="Свой мессенджер", lang="ru",
-           theme_color="#0b7f55", background_color="#ffffff", start_url="./", scope="./")
+           theme_color="#1b1d3a", background_color="#ffffff", start_url="./", scope="./")
 (src / "public/manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
 
 sub("src/app/components/splash-screen/SplashScreen.tsx", "            Cinny\n", f"            {NAME}\n")
