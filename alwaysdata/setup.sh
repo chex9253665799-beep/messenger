@@ -53,6 +53,9 @@ exec "$DIR/bin/tuwunel" -c "$DIR/tuwunel.toml"
 RUN
 chmod 700 run.sh
 
+curl -fsSL https://raw.githubusercontent.com/chex9253665799-beep/messenger/main/alwaysdata/add-user.sh -o "$DIR/add-user.sh" && chmod 700 "$DIR/add-user.sh"
+
 echo
 echo "Готово. Команда для сайта alwaysdata:  $DIR/run.sh"
 echo "Имя сервера: $DOMAIN"
+echo "Новый пользователь: bash ~/tuwunel/add-user.sh"
