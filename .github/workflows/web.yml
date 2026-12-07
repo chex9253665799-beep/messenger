@@ -1,0 +1,52 @@
+name: Сборка веб-приложения «Серёга»
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CINNY_TAG: v5.0.1                      # версия исходников Cinny
+  SERVER: andrey2026.alwaysdata.net      # наш Matrix-сервер
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Исходники Cinny
+        run: git clone --depth 1 --branch "$CINNY_TAG" https://github.com/cinnyapp/cinny.git cinny
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: cinny/.node-version
+
+      - name: Оформление «Серёга»
+        working-directory: cinny
+        run: python3 ../web/brand.py ../web "$SERVER"
+
+      - name: Сборка
+        working-directory: cinny
+        run: |
+          npm ci --no-audit --no-fund
+          NODE_OPTIONS=--max_old_space_size=6144 npm run build
+          rm -f dist/netlify.toml
+          find dist -name '*.map' -delete          # исходные карты не нужны на сервере
+          cp LICENSE dist/LICENSE-cinny-AGPL.txt
+          tar -czf ../serega-web.tar.gz -C dist .
+          du -sh dist
+
+      - name: Публикация
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="web-${{ github.run_number }}"
+          gh release create "$TAG" serega-web.tar.gz \
+            --title "Серёга веб $TAG" \
+            --notes "Сборка на базе Cinny $CINNY_TAG (AGPL-3.0). Исходники изменений: папка web/." \
+            --latest
