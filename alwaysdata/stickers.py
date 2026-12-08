@@ -25,6 +25,8 @@ RAW = "https://raw.githubusercontent.com/chex9253665799-beep/messenger/main/web/
 PACK_KEY = "saturn"
 EMOJI_KEY = "saturn-emoji"
 ROOM_NAME = "Стикеры Сатурн"
+ZVERI_KEY = "saturn-zveri"
+ZVERI = [('medved-privet', 'Привет!'), ('medved-obnimayu', 'Обнимаю'), ('medved-haha', 'Ха-ха!'), ('medved-ustal', 'Устал…'), ('lisa-hitro', 'Хитро…'), ('lisa-ok', 'Ок'), ('lisa-spasibo', 'Спасибо!'), ('lisa-nunu', 'Ну-ну'), ('ezhik-privet', 'Привет!'), ('ezhik-zhdu', 'Жду…'), ('ezhik-ura', 'Ура!'), ('ezhik-grustno', 'Грустно'), ('kot-mur', 'Мур'), ('kot-haha', 'Ха-ха!'), ('kot-ok', 'Ок'), ('kot-splyu', 'Сплю'), ('sova-hm', 'Хм…'), ('sova-molodec', 'Молодец!'), ('sova-ogo', 'Ого!'), ('sova-uchu', 'Учу'), ('zayac-pishu', 'Пишу!'), ('zayac-begu', 'Уже бегу!'), ('zayac-spasibo', 'Спасибо!'), ('zayac-vot', 'Вот!')]
 EMOJI = [
     ("da", "да"), ("dumayu", "хм"), ("galochka", "галочка"), ("grustno", "грустно"),
     ("kofe", "кофе"), ("krasota", "красота"), ("luna", "луна"), ("lyublyu", "люблю"),
@@ -108,6 +110,17 @@ def main():
             "images": emojis,
         }
 
+        zveri = {}
+        for key, title in ZVERI:
+            url, info = upload("zveri", key, 384)
+            zveri[key] = {"url": url, "body": title, "info": info, "usage": ["sticker"]}
+            print(f"  зверята: {title}")
+        zpack = {
+            "pack": {"display_name": "Сатурн-зверята", "avatar_url": zveri["medved-privet"]["url"],
+                     "usage": ["sticker"], "attribution": "Сатурн"},
+            "images": zveri,
+        }
+
         # Комната-хранилище: берём существующую или создаём
         joined = api("GET", "/_matrix/client/v3/joined_rooms").get("joined_rooms", [])
         room = None
@@ -133,6 +146,7 @@ def main():
             try:
                 api("PUT", f"/_matrix/client/v3/rooms/{q(rid)}/state/im.ponies.room_emotes/{PACK_KEY}", pack)
                 api("PUT", f"/_matrix/client/v3/rooms/{q(rid)}/state/im.ponies.room_emotes/{EMOJI_KEY}", epack)
+                api("PUT", f"/_matrix/client/v3/rooms/{q(rid)}/state/im.ponies.room_emotes/{ZVERI_KEY}", zpack)
                 ok += 1
             except RuntimeError:
                 pass  # нет прав в этой комнате — пропускаем
@@ -146,8 +160,9 @@ def main():
             fav = {}
         fav.setdefault("rooms", {}).setdefault(room, {})[PACK_KEY] = {}
         fav["rooms"][room][EMOJI_KEY] = {}
+        fav["rooms"][room][ZVERI_KEY] = {}
         api("PUT", path, fav)
-        print("Наборы «Сатурн» (стикеры и эмодзи) добавлены вам в избранное.")
+        print("Наборы «Сатурн» (стикеры, зверята и эмодзи) добавлены вам в избранное.")
     finally:
         try:
             api("POST", "/_matrix/client/v3/logout", {})

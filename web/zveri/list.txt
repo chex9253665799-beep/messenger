@@ -1,0 +1,24 @@
+medved-privet	Привет!
+medved-obnimayu	Обнимаю
+medved-haha	Ха-ха!
+medved-ustal	Устал…
+lisa-hitro	Хитро…
+lisa-ok	Ок
+lisa-spasibo	Спасибо!
+lisa-nunu	Ну-ну
+ezhik-privet	Привет!
+ezhik-zhdu	Жду…
+ezhik-ura	Ура!
+ezhik-grustno	Грустно
+kot-mur	Мур
+kot-haha	Ха-ха!
+kot-ok	Ок
+kot-splyu	Сплю
+sova-hm	Хм…
+sova-molodec	Молодец!
+sova-ogo	Ого!
+sova-uchu	Учу
+zayac-pishu	Пишу!
+zayac-begu	Уже бегу!
+zayac-spasibo	Спасибо!
+zayac-vot	Вот!
