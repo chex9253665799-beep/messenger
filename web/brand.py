@@ -187,6 +187,18 @@ idx.write_text(idx.read_text(encoding="utf-8").replace("</head>",
     "<style>.saturn-circle{border-radius:50%!important;overflow:hidden;aspect-ratio:1/1;max-width:260px}"
     ".saturn-circle video{object-fit:cover}</style>\n</head>", 1), encoding="utf-8")
 
+# Главная: без кнопок «Исходный код» и «Поддержать»; ссылка на версию ведёт
+# на наш репозиторий (по AGPL исходники изменённой версии должны быть доступны)
+wp = src / "src/app/pages/client/WelcomePage.tsx"
+w = wp.read_text(encoding="utf-8")
+w2 = re.sub(r'(\n\s*)<Box justifyContent="Center">.*?</Box>\s*</Box>(\s*</PageHero>)',
+            r'\1<Text size="T300" align="Center" priority="300">Выберите чат слева или создайте новый</Text>\2',
+            w, count=1, flags=re.S)
+if w2 == w:
+    problems.append("WelcomePage: кнопки не найдены")
+w2 = w2.replace("https://github.com/cinnyapp/cinny/releases", "https://github.com/chex9253665799-beep/messenger")
+wp.write_text(w2, encoding="utf-8")
+
 # 4. Иконки и логотип
 for f in (WEB / "icons").glob("android-chrome-*.png"):
     shutil.copy(f, src / "public/res/android" / f.name)
