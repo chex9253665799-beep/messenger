@@ -168,6 +168,25 @@ def translate():
     print(f"Переведено строк интерфейса: {total}")
 translate()
 
+# Голосовые сообщения и видеокружки
+shutil.copy(WEB / "src/MediaRecorderButtons.tsx", src / "src/app/features/room/MediaRecorderButtons.tsx")
+sub("src/app/features/room/hooks/useUploadItemPicker.ts", "  return {\n    pickFile,", "  return {\n    handleFiles,\n    pickFile,")
+ri = "src/app/features/room/RoomInput.tsx"
+sub(ri, "const { pickFile, handlePaste, dropZoneVisible } = useUploadItemPicker(",
+        "const { handleFiles, pickFile, handlePaste, dropZoneVisible } = useUploadItemPicker(")
+sub(ri, "import { FileDropDialog } from './FileDropDialog';",
+        "import { FileDropDialog } from './FileDropDialog';\nimport { MediaRecorderButtons } from './MediaRecorderButtons';")
+sub(ri, '<IconButton onClick={submit} variant="SurfaceVariant" size="300" radii="300">',
+        '<MediaRecorderButtons onFile={(f) => handleFiles([f])} />\n              <IconButton onClick={submit} variant="SurfaceVariant" size="300" radii="300">')
+# кружки показываем круглыми
+sub("src/app/components/message/content/VideoContent.tsx",
+    "<Box className={classNames(css.RelativeBase, className)} {...props} ref={ref}>",
+    "<Box className={classNames(css.RelativeBase, className, body.startsWith('Кружок') && 'saturn-circle')} {...props} ref={ref}>")
+idx = src / "index.html"
+idx.write_text(idx.read_text(encoding="utf-8").replace("</head>",
+    "<style>.saturn-circle{border-radius:50%!important;overflow:hidden;aspect-ratio:1/1;max-width:260px}"
+    ".saturn-circle video{object-fit:cover}</style>\n</head>", 1), encoding="utf-8")
+
 # 4. Иконки и логотип
 for f in (WEB / "icons").glob("android-chrome-*.png"):
     shutil.copy(f, src / "public/res/android" / f.name)
