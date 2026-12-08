@@ -217,6 +217,19 @@ sub(ri, '<MediaRecorderButtons onFile={(f) => handleFiles([f])} />',
         '              )}\n'
         '              <MediaRecorderButtons onFile={(f) => handleFiles([f])} />')
 
+# ИИ-помощник и YouTube в боковом меню «Главная»
+shutil.copy(WEB / "src/SaturnApps.tsx", src / "src/app/pages/client/home/SaturnApps.tsx")
+hp = "src/app/pages/client/home/Home.tsx"
+sub(hp, "import { useHomeRooms } from './useHomeRooms';",
+        "import { useHomeRooms } from './useHomeRooms';\nimport { SaturnAppsNav } from './SaturnApps';")
+t = (src / hp).read_text(encoding="utf-8")
+anchor = "              <NavItem variant=\"Background\" radii=\"400\" aria-selected={searchSelected}>"
+if anchor in t:
+    t = t.replace(anchor, "              <SaturnAppsNav />\n" + anchor, 1)
+    (src / hp).write_text(t, encoding="utf-8")
+else:
+    problems.append("Home.tsx: не найдено место для ИИ и YouTube")
+
 # «Очистить историю» в меню чата
 shutil.copy(WEB / "src/ClearHistory.tsx", src / "src/app/features/room/ClearHistory.tsx")
 rvh = "src/app/features/room/RoomViewHeader.tsx"
