@@ -55,6 +55,7 @@ man.update(name=NAME, short_name=NAME, description="Свой мессендже�
 
 sub("src/app/components/splash-screen/SplashScreen.tsx", "            Cinny\n", f"            {NAME}\n")
 sub("src/app/pages/auth/AuthRoot.tsx", '<Text size="H3">Cinny</Text>', f'<Text size="H3">{NAME}</Text>')
+sub("src/app/pages/client/WelcomePage.tsx", "Yet another matrix client.{' '}", "Свой защищённый мессенджер.{' '}", False)
 sub("src/app/pages/AccountSelector.tsx", "Welcome to Cinny", f"Добро пожаловать в «{NAME}»", False)
 sub("src/app/features/settings/notifications/SystemNotification.tsx", "brand: 'Cinny'", f"brand: '{NAME}'", False)
 ua = src / "src/app/utils/user-agent.ts"
