@@ -165,6 +165,18 @@ def translate():
             total += n1 + n2
         if t != orig:
             f.write_text(t, encoding="utf-8")
+    # отдельные строки в коде (даты, подсказка в поле ввода)
+    lits = {"Today": "Сегодня", "Yesterday": "Вчера",
+            "Send an encrypted message...": "Зашифрованное сообщение…",
+            "Send a message...": "Сообщение…"}
+    for f in (src / "src").rglob("*.ts*"):
+        t = f.read_text(encoding="utf-8")
+        o = t
+        for en, ru in lits.items():
+            t = t.replace(f"'{en}'", f"'{ru}'")
+        if t != o:
+            f.write_text(t, encoding="utf-8")
+            total += 1
     print(f"Переведено строк интерфейса: {total}")
 translate()
 
