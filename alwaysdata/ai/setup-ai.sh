@@ -13,6 +13,12 @@ cat > "$DIR/run.sh" <<RUN
 exec python3 "$DIR/server.py"
 RUN
 chmod 700 "$DIR/run.sh"
+SETUP_AI=y
+if [ -s "$DIR/api.key" ] || [ -s "$DIR/gigachat.key" ]; then
+  read -rp "ИИ уже настроен ($(cat "$DIR/provider" 2>/dev/null || echo gigachat)). Сменить? (y/N): " CH
+  [ "${CH:-n}" = "y" ] || [ "${CH:-n}" = "Y" ] || SETUP_AI=n
+fi
+if [ "$SETUP_AI" = y ]; then
 echo
 echo "Какой ИИ подключить?"
 echo "  1) Mistral    — Франция, бесплатный план Experiment"
@@ -35,6 +41,15 @@ read -rs KEY; echo
 rm -f "$DIR/gigachat.key"
 printf '%s' "$KEY" > "$DIR/api.key"; unset KEY
 chmod 600 "$DIR/api.key" "$DIR/provider"
+fi
+echo
+read -rp "Подключить поиск YouTube? Нужен ключ YouTube Data API (y/N): " YT
+if [ "${YT:-n}" = "y" ] || [ "${YT:-n}" = "Y" ] || [ "${YT:-n}" = "д" ]; then
+  echo "Вставьте ключ YouTube Data API (символы не отображаются):"
+  read -rs YKEY; echo
+  if [ -n "$YKEY" ]; then printf '%s' "$YKEY" > "$DIR/youtube.key"; chmod 600 "$DIR/youtube.key"; fi
+  unset YKEY
+fi
 python3 -m py_compile "$DIR/server.py"
 echo
 echo "Готово. Добавьте сайт в alwaysdata:"

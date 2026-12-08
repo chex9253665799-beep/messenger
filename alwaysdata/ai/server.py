@@ -130,6 +130,56 @@ def matrix_user(auth_header):
     return user
 
 
+# ---------- YouTube: поиск и популярное через официальный YouTube Data API ----------
+YT_API = "https://www.googleapis.com/youtube/v3"
+_yt_cache = {}   # запрос -> (ответ, до какого времени); экономим бесплатную квоту
+
+
+def yt_key():
+    with open(os.path.join(DIR, "youtube.key"), encoding="utf-8") as f:
+        return f.read().strip()
+
+
+def yt_get(path, params):
+    import urllib.parse
+    params = dict(params, key=yt_key())
+    url = f"{YT_API}/{path}?{urllib.parse.urlencode(params)}"
+    with urllib.request.urlopen(url, timeout=30, context=SSL_CTX) as r:
+        return json.loads(r.read().decode())
+
+
+def yt_items(data):
+    out = []
+    for it in data.get("items", []):
+        vid = it["id"]["videoId"] if isinstance(it.get("id"), dict) else it.get("id")
+        sn = it.get("snippet", {})
+        if not vid:
+            continue
+        thumbs = sn.get("thumbnails", {})
+        thumb = (thumbs.get("medium") or thumbs.get("high") or thumbs.get("default") or {}).get("url")
+        out.append({"id": vid, "title": sn.get("title", ""), "channel": sn.get("channelTitle", ""),
+                    "thumb": thumb, "published": sn.get("publishedAt", "")[:10]})
+    return out
+
+
+def youtube(kind, q=""):
+    ck = f"{kind}:{q}"
+    hit = _yt_cache.get(ck)
+    if hit and hit[1] > time.time():
+        return hit[0]
+    if kind == "popular":
+        data = yt_get("videos", {"part": "snippet", "chart": "mostPopular", "regionCode": "RU",
+                                 "maxResults": 24, "hl": "ru"})
+    else:
+        data = yt_get("search", {"part": "snippet", "type": "video", "q": q[:120], "maxResults": 24,
+                                 "relevanceLanguage": "ru", "safeSearch": "moderate"})
+    res = yt_items(data)
+    _yt_cache[ck] = (res, time.time() + (1800 if kind == "popular" else 900))
+    if len(_yt_cache) > 500:
+        _yt_cache.clear()
+    return res
+
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code, obj):
         body = json.dumps(obj, ensure_ascii=False).encode()
@@ -144,7 +194,24 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        self._send(200, {"ok": True, "service": "Сатурн ИИ"})
+        import urllib.parse
+        u = urllib.parse.urlparse(self.path)
+        if "/yt/" not in u.path:
+            return self._send(200, {"ok": True, "service": "Сатурн ИИ"})
+        if not matrix_user(self.headers.get("Authorization", "")):
+            return self._send(401, {"error": "Войдите в «Сатурн» заново."})
+        q = urllib.parse.parse_qs(u.query).get("q", [""])[0].strip()
+        try:
+            if u.path.rstrip("/").endswith("/yt/search") and q:
+                return self._send(200, {"items": youtube("search", q)})
+            return self._send(200, {"items": youtube("popular")})
+        except FileNotFoundError:
+            return self._send(503, {"error": "Поиск YouTube не настроен: нет ключа на сервере."})
+        except urllib.error.HTTPError as e:
+            msg = "Дневной лимит поиска YouTube исчерпан, попробуйте завтра." if e.code == 403 else f"YouTube ответил ошибкой {e.code}."
+            return self._send(502, {"error": msg})
+        except (urllib.error.URLError, KeyError, ValueError, ssl.SSLError):
+            return self._send(502, {"error": "Нет связи с YouTube."})
 
     def do_POST(self):
         if not self.path.rstrip("/").endswith("/chat"):

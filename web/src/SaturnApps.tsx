@@ -179,90 +179,150 @@ const ytId = (s: string): string | undefined => {
     s.match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/) ?? s.trim().match(/^([\w-]{11})$/);
   return m?.[1];
 };
-const YT_KEY = 'saturn-yt-recent';
+
+type YtItem = { id: string; title: string; channel: string; thumb?: string; published?: string };
+
+const decode = (t: string) => {
+  const el = document.createElement('textarea');
+  el.innerHTML = t;
+  return el.value;
+};
 
 function YouTubeWindow({ onClose }: { onClose: () => void }) {
-  const [link, setLink] = useState('');
-  const [id, setId] = useState<string>();
-  const [recent, setRecent] = useState<string[]>(() => {
+  const ct = useClient();
+  const [query, setQuery] = useState('');
+  const [items, setItems] = useState<YtItem[]>([]);
+  const [title, setTitle] = useState('Популярное');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string>();
+  const [playing, setPlaying] = useState<YtItem>();
+  const topRef = useRef<HTMLDivElement>(null);
+
+  const load = async (q?: string) => {
+    setLoading(true);
+    setError(undefined);
     try {
-      return JSON.parse(localStorage.getItem(YT_KEY) ?? '[]');
-    } catch {
-      return [];
-    }
-  });
-  const play = (v?: string) => {
-    if (!v) return;
-    setId(v);
-    const r = [v, ...recent.filter((x) => x !== v)].slice(0, 12);
-    setRecent(r);
-    try {
-      localStorage.setItem(YT_KEY, JSON.stringify(r));
-    } catch {
-      /* без истории */
+      const url = q
+        ? `${window.location.origin}/ai/yt/search?q=${encodeURIComponent(q)}`
+        : `${window.location.origin}/ai/yt/popular`;
+      const r = await fetch(url, { headers: { Authorization: `Bearer ${ct.session.accessToken}` } });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || 'Ошибка');
+      setItems(data.items ?? []);
+      setTitle(q ? `Результаты: ${q}` : 'Популярное в России');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Нет связи');
+    } finally {
+      setLoading(false);
     }
   };
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const submit = () => {
+    const q = query.trim();
+    if (!q) return load();
+    const direct = ytId(q);
+    if (direct && (q.includes('youtu') || q.length === 11)) {
+      setPlaying({ id: direct, title: 'Видео', channel: '' });
+      topRef.current?.scrollIntoView({ behavior: 'smooth' });
+      return undefined;
+    }
+    return load(q);
+  };
+
+  const open = (it: YtItem) => {
+    setPlaying(it);
+    topRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <Shell title="YouTube" onClose={onClose}>
-      <div style={{ padding: 12, display: 'flex', gap: 8, background: '#fff' }}>
+      <div style={{ padding: 12, display: 'flex', gap: 8, background: '#fff', borderBottom: '1px solid #e4ddf6' }}>
         <input
-          value={link}
-          onChange={(e) => setLink(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && play(ytId(link))}
-          placeholder="Вставьте ссылку на видео YouTube"
-          style={{ flex: 1, borderRadius: 12, border: '1px solid #d5cbf3', padding: '10px 12px', fontSize: 15 }}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && submit()}
+          placeholder="Поиск видео или ссылка"
+          style={{ flex: 1, borderRadius: 20, border: '1px solid #d5cbf3', padding: '10px 16px', fontSize: 15 }}
         />
         <button
           type="button"
-          onClick={() => play(ytId(link))}
-          style={{ background: '#e53935', color: '#fff', border: 'none', borderRadius: 12, padding: '0 16px', fontWeight: 700, cursor: 'pointer' }}
+          onClick={submit}
+          style={{ background: '#e53935', color: '#fff', border: 'none', borderRadius: 20, padding: '0 18px', fontWeight: 700, cursor: 'pointer' }}
         >
-          ▶
+          Найти
         </button>
       </div>
-      {link && !ytId(link) && (
-        <div style={{ padding: '0 16px', color: '#e53935', fontSize: 14 }}>Это не похоже на ссылку YouTube</div>
-      )}
-      <div style={{ flex: 1, overflowY: 'auto', padding: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {id ? (
-          <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', background: '#000', borderRadius: 14, overflow: 'hidden' }}>
-            <iframe
-              title="YouTube"
-              src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
-            />
-          </div>
-        ) : (
-          <div style={{ textAlign: 'center', color: '#6b6f8a', marginTop: 30, lineHeight: 1.5 }}>
-            Скопируйте ссылку на видео (в YouTube: «Поделиться» → «Копировать») и вставьте сюда.
-            <div style={{ fontSize: 12, marginTop: 8 }}>
-              Видео загружается напрямую с YouTube — скорость такая же, как у YouTube в вашей сети.
+      <div style={{ flex: 1, overflowY: 'auto' }}>
+        <div ref={topRef} />
+        {playing && (
+          <div style={{ background: '#000', position: 'sticky', top: 0, zIndex: 2 }}>
+            <div style={{ position: 'relative', width: '100%', maxWidth: 960, margin: '0 auto', aspectRatio: '16 / 9' }}>
+              <iframe
+                title={playing.title}
+                src={`https://www.youtube-nocookie.com/embed/${playing.id}?autoplay=1&rel=0&playsinline=1`}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+              />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', color: '#fff', maxWidth: 960, margin: '0 auto' }}>
+              <div style={{ flex: 1, fontSize: 14, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {decode(playing.title)}
+              </div>
+              <button
+                type="button"
+                onClick={() => setPlaying(undefined)}
+                style={{ background: '#333', color: '#fff', border: 'none', borderRadius: 10, padding: '6px 10px', cursor: 'pointer' }}
+              >
+                ✕
+              </button>
             </div>
           </div>
         )}
-        {recent.length > 0 && (
-          <>
-            <div style={{ fontWeight: 700 }}>Недавние</div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10 }}>
-              {recent.map((v) => (
-                <button
-                  type="button"
-                  key={v}
-                  onClick={() => play(v)}
-                  style={{ border: 'none', padding: 0, background: 'none', cursor: 'pointer' }}
-                >
-                  <img
-                    alt="Видео"
-                    src={`https://i.ytimg.com/vi/${v}/mqdefault.jpg`}
-                    style={{ width: '100%', borderRadius: 10, aspectRatio: '16 / 9', objectFit: 'cover', background: '#ddd' }}
-                  />
-                </button>
-              ))}
+        <div style={{ padding: 12 }}>
+          <div style={{ fontWeight: 700, fontSize: 16, margin: '4px 0 12px' }}>{title}</div>
+          {loading && <div style={{ color: '#6b6f8a' }}>Загрузка…</div>}
+          {error && (
+            <div style={{ color: '#e53935', lineHeight: 1.5 }}>
+              {error}
+              <div style={{ color: '#6b6f8a', fontSize: 13, marginTop: 6 }}>
+                Видео по ссылке можно смотреть и без поиска — вставьте ссылку в строку выше.
+              </div>
             </div>
-          </>
-        )}
+          )}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 14 }}>
+            {items.map((it) => (
+              <button
+                type="button"
+                key={it.id}
+                onClick={() => open(it)}
+                style={{ border: 'none', padding: 0, background: 'none', cursor: 'pointer', textAlign: 'left', color: '#1b1636' }}
+              >
+                <img
+                  alt=""
+                  loading="lazy"
+                  src={it.thumb ?? `https://i.ytimg.com/vi/${it.id}/mqdefault.jpg`}
+                  style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 12, background: '#ddd' }}
+                />
+                <div style={{ fontWeight: 600, fontSize: 14, marginTop: 6, lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                  {decode(it.title)}
+                </div>
+                <div style={{ fontSize: 12, color: '#6b6f8a', marginTop: 2 }}>
+                  {decode(it.channel)}
+                  {it.published ? ` · ${it.published.split('-').reverse().join('.')}` : ''}
+                </div>
+              </button>
+            ))}
+          </div>
+          <div style={{ fontSize: 12, color: '#8a80b0', marginTop: 16 }}>
+            Видео идёт напрямую с YouTube — скорость как у YouTube в вашей сети.
+          </div>
+        </div>
       </div>
     </Shell>
   );
