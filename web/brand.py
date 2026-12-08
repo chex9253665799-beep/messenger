@@ -65,6 +65,25 @@ if ua.exists():
 # Сообщения «пузырями», как в Telegram/WhatsApp
 sub("src/app/state/settings.ts", "messageLayout: 0,", "messageLayout: 2,")
 
+# Привычно, как в WhatsApp: свои сообщения справа, аватары в списке чатов,
+# свежие чаты сверху, 24-часовое время, русская дата, без боковой панели участников
+for old, new in [
+    ("bubbleOwnRight: false,", "bubbleOwnRight: true,"),
+    ("roomListShowAvatar: false,", "roomListShowAvatar: true,"),
+    ("roomListByActivity: false,", "roomListByActivity: true,"),
+    ("isPeopleDrawer: true,", "isPeopleDrawer: false,"),
+    ("hour24Clock: false,", "hour24Clock: true,"),
+    ("dateFormatString: 'D MMM YYYY',", "dateFormatString: 'DD.MM.YYYY',"),
+    ("urlPreview: true,", "urlPreview: false,"),   # сервер не ходит по ссылкам из чатов
+]:
+    sub("src/app/state/settings.ts", old, new, False)
+
+reg = "src/app/pages/auth/register/PasswordRegisterForm.tsx"
+sub(reg, "'Registration Token (Optional)'", "'Код приглашения (необязательно)'", False)
+sub(reg, "'Registration Token'", "'Код приглашения'", False)
+sub(reg, "'Email (Optional)'", "'Почта (необязательно)'", False)
+sub(reg, ": 'Email'", ": 'Почта'", False)
+
 # Фирменные цвета «Сатурна» (фиолетовый → розовый, как значок)
 def recolor():
     p = src / "src/colors.css.ts"
