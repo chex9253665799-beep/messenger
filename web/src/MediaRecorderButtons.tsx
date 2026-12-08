@@ -37,8 +37,11 @@ export function MediaRecorderButtons({ onFile }: { onFile: (file: File) => void 
   const chunksRef = useRef<Blob[]>([]);
   const cancelRef = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const rafRef = useRef<number>();
 
   const cleanup = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = undefined;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = undefined;
     recRef.current = undefined;
@@ -76,7 +79,34 @@ export function MediaRecorderButtons({ onFile }: { onFile: (file: File) => void 
       );
       streamRef.current = stream;
       const mime = pickMime(m);
-      const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      let recStream: MediaStream = stream;
+      if (m === 'video') {
+        // Камера телефона снимает вертикально — режем центр в квадрат 480×480,
+        // чтобы кружок был ровным, а не вытянутым
+        const cam = document.createElement('video');
+        cam.muted = true;
+        cam.playsInline = true;
+        cam.srcObject = stream;
+        await cam.play();
+        const cv = document.createElement('canvas');
+        cv.width = 480;
+        cv.height = 480;
+        const g = cv.getContext('2d');
+        const tick = () => {
+          const vw = cam.videoWidth;
+          const vh = cam.videoHeight;
+          if (g && vw && vh) {
+            const side = Math.min(vw, vh);
+            g.drawImage(cam, (vw - side) / 2, (vh - side) / 2, side, side, 0, 0, 480, 480);
+          }
+          rafRef.current = requestAnimationFrame(tick);
+        };
+        tick();
+        const canvasStream = (cv as HTMLCanvasElement & { captureStream: (fps: number) => MediaStream }).captureStream(30);
+        stream.getAudioTracks().forEach((t) => canvasStream.addTrack(t));
+        recStream = canvasStream;
+      }
+      const rec = new MediaRecorder(recStream, mime ? { mimeType: mime } : undefined);
       chunksRef.current = [];
       cancelRef.current = false;
       rec.ondataavailable = (e) => {
@@ -87,6 +117,7 @@ export function MediaRecorderButtons({ onFile }: { onFile: (file: File) => void 
         const blob = new Blob(chunksRef.current, { type });
         const stamp = new Date().toLocaleString('ru-RU').replace(/[:/., ]+/g, '-');
         const name = `${m === 'voice' ? 'Голосовое' : 'Кружок'}-${stamp}.${extFor(type)}`;
+        recStream.getTracks().forEach((t) => t.stop());
         if (!cancelRef.current && blob.size > 0) onFile(new File([blob], name, { type }));
         cleanup();
       };

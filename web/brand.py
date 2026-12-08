@@ -27,6 +27,18 @@ def sub(path, old, new, count_required=True):
     p.write_text(t.replace(old, new), encoding="utf-8")
 
 
+def sub_once(path, old, new):
+    """Как sub, но только первое вхождение (рендер видео идёт раньше аудио/файлов)."""
+    p = src / path
+    t = p.read_text(encoding="utf-8")
+    i = t.find("const height = scaleYDimension(rInfo.w(videoInfo)")
+    j = t.find(old, i if i >= 0 else 0)
+    if i < 0 or j < 0:
+        problems.append(f"{path}: место для кружка не найдено")
+        return
+    p.write_text(t[:j] + new + t[j + len(old):], encoding="utf-8")
+
+
 # 1. Адрес приложения: https://<сервер>/chat/
 sub("build.config.ts", "base: '/'", f"base: '{BASE}'")
 
@@ -205,14 +217,44 @@ sub(ri, '<MediaRecorderButtons onFile={(f) => handleFiles([f])} />',
         '              )}\n'
         '              <MediaRecorderButtons onFile={(f) => handleFiles([f])} />')
 
+# «Очистить историю» в меню чата
+shutil.copy(WEB / "src/ClearHistory.tsx", src / "src/app/features/room/ClearHistory.tsx")
+rvh = "src/app/features/room/RoomViewHeader.tsx"
+sub(rvh, "import { ThreadsMenu } from './threads-menu';",
+         "import { ThreadsMenu } from './threads-menu';\nimport { ClearHistoryMenuItem } from './ClearHistory';")
+t = (src / rvh).read_text(encoding="utf-8")
+anchor = "        <UseStateProvider initial={false}>\n          {(promptLeave, setPromptLeave) => ("
+if anchor in t:
+    t = t.replace(anchor, "        <ClearHistoryMenuItem requestClose={requestClose} />\n" + anchor, 1)
+    (src / rvh).write_text(t, encoding="utf-8")
+else:
+    problems.append("RoomViewHeader: не найдено место для «Очистить историю»")
+
 # кружки показываем круглыми
 sub("src/app/components/message/content/VideoContent.tsx",
     "<Box className={classNames(css.RelativeBase, className)} {...props} ref={ref}>",
     "<Box className={classNames(css.RelativeBase, className, body.startsWith('Кружок') && 'saturn-circle')} {...props} ref={ref}>")
+sub_once("src/app/components/message/MsgTypeRenderers.tsx",
+    "  return (\n    <Attachment outlined={outlined}>\n      <AttachmentHeader>\n        <FileHeader\n          body={filename}\n          mimeType={safeMimeType}",
+    "  if (filename.startsWith('Кружок')) {\n"
+    "    return (\n"
+    "      <div style={{ width: '240px', height: '240px', borderRadius: '50%', overflow: 'hidden', position: 'relative' }}>\n"
+    "        <VideoContent\n"
+    "          body={rContent.body(content) || 'Video'}\n"
+    "          info={videoInfo}\n"
+    "          mimeType={safeMimeType}\n"
+    "          url={mxcUrl}\n"
+    "          encInfo={rContent.file(content)}\n"
+    "          mediaAutoLoad={mediaAutoLoad}\n"
+    "        />\n"
+    "      </div>\n"
+    "    );\n"
+    "  }\n\n"
+    "  return (\n    <Attachment outlined={outlined}>\n      <AttachmentHeader>\n        <FileHeader\n          body={filename}\n          mimeType={safeMimeType}")
 idx = src / "index.html"
 idx.write_text(idx.read_text(encoding="utf-8").replace("</head>",
-    "<style>.saturn-circle{border-radius:50%!important;overflow:hidden;aspect-ratio:1/1;max-width:260px}"
-    ".saturn-circle video{object-fit:cover}</style>\n</head>", 1), encoding="utf-8")
+    "<style>.saturn-circle{width:100%;height:100%;border-radius:50%;overflow:hidden}"
+    ".saturn-circle video{object-fit:cover!important;width:100%!important;height:100%!important}</style>\n</head>", 1), encoding="utf-8")
 
 # Главная: без кнопок «Исходный код» и «Поддержать»; ссылка на версию ведёт
 # на наш репозиторий (по AGPL исходники изменённой версии должны быть доступны)
