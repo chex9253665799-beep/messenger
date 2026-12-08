@@ -189,6 +189,35 @@ def translate():
         if t != o:
             f.write_text(t, encoding="utf-8")
             total += 1
+    # Второй словарь: подписи и пояснения в атрибутах и объектах (title=, description=, name: …)
+    pairs2 = []
+    for line in (WEB / "ru2.tsv").read_text(encoding="utf-8").splitlines():
+        if "\t" in line:
+            en, ru = line.split("\t", 1)
+            pairs2.append((en, ru))
+    pairs2.sort(key=lambda x: -len(x[0]))
+    keys = r"(?:description|title|placeholder|label|aria-label|tooltip|text|name|heading|subtitle)"
+    compiled = []
+    for en, ru in pairs2:
+        e = re.escape(en)
+        compiled.append((en, ru, [
+            re.compile(r"(\b" + keys + r"=\{?)([\"'])" + e + r"\2"),
+            re.compile(r"(\b" + keys + r":\s*)([\"'])" + e + r"\2"),
+            re.compile(r"(\?\s*)([\"'])" + e + r"\2(?=\s*:)"),
+        ]))
+    for f in list((src / "src").rglob("*.tsx")) + list((src / "src/app").rglob("*.ts")):
+        t = f.read_text(encoding="utf-8")
+        o = t
+        for en, ru, pats in compiled:
+            if en not in t:
+                continue
+            for pat in pats:
+                t = pat.sub(lambda m, ru=ru: m.group(1) + m.group(2) + ru + m.group(2), t)
+        t = t.replace("description={`Use ${", "description={`${").replace(
+            "} + ENTER to send message and ENTER for newline.`}", "} + Enter — отправить, Enter — новая строка.`}")
+        if t != o:
+            f.write_text(t, encoding="utf-8")
+            total += 1
     print(f"Переведено строк интерфейса: {total}")
 translate()
 

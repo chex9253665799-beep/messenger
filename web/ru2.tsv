@@ -1,0 +1,245 @@
+A to Z	От А до Я
+Z to A	От Я до А
+About	О приложении
+Access & privacy	Доступ и приватность
+Account	Аккаунт
+Activity	Активность
+Add Reaction	Добавить реакцию
+Add Space	Добавить пространство
+Add your own emoji and sticker pack to use in room.	Добавьте свой набор эмодзи и стикеров для этой комнаты.
+All	Все
+Allow Federation	Разрешить федерацию
+Anyone can send request to join this room.	Любой может отправить заявку на вход в комнату.
+Anyone can send request to join this space.	Любой может отправить заявку на вход в пространство.
+Ban	Забанить
+Banned	Забаненные
+Bio	О себе
+Block Code	Блок кода
+Block Quote	Цитата
+Block User	Заблокировать
+Bold	Жирный
+Bubble	Пузыри
+Modern	Современный
+Compact	Компактный
+Call	Звонок
+Calls	Звонки
+Change Room Access	Изменить доступ к комнате
+Change Space Access	Изменить доступ к пространству
+Change how people can join the room.	Как люди могут войти в комнату.
+Change how people can join the space.	Как люди могут войти в пространство.
+Changes to history visibility will only apply to future messages. The visibility of existing history will have no effect.	Изменение видимости истории касается только новых сообщений.
+Choose between light and dark theme based on system preference.	Светлая или тёмная тема — как в системе.
+Clear all your locally stored data and reload from server.	Удалить данные на устройстве и загрузить заново с сервера.
+Close	Закрыть
+Close Chat	Закрыть чат
+Collapse	Свернуть
+Expand	Развернуть
+Connected	Подключено
+Disconnected	Отключено
+Convert direct message to room	Сделать из личного чата комнату
+Convert room to direct message	Сделать из комнаты личный чат
+Copied	Скопировано
+Copy	Копировать
+Copy access token to clipboard.	Скопировать токен доступа.
+Create a new power level.	Создать новый уровень прав.
+Created & upgraded	Создана и обновлена
+Creating your secure backup	Создаём защищённую копию
+Custom	Свой
+Data stored in your global account data.	Данные, сохранённые в аккаунте.
+Default Power	Права по умолчанию
+Default power level for all users.	Уровень прав для всех по умолчанию.
+Delete	Удалить
+Delete Others Messages	Удалять чужие сообщения
+Delete Self Messages	Удалять свои сообщения
+Developer Tools	Для разработчиков
+Device Dashboard	Устройства аккаунта
+Devices	Устройства
+Direct Messages	Личные сообщения
+Disable Markdown	Выключить Markdown
+Enable Markdown	Включить Markdown
+Disabled	Выключено
+Enabled	Включено
+Edit	Изменить
+Edit Power Levels	Изменить уровни прав
+Email address attached to your account.	Почта, привязанная к аккаунту.
+Emojis & Stickers	Эмодзи и стикеры
+Enable Developer Tools	Включить инструменты разработчика
+Enable Encryption	Включить шифрование
+Enable device verification or export your encrypted data from settings to avoid losing access to your messages.	Включите проверку устройств или сохраните ключи в настройках, чтобы не потерять доступ к сообщениям.
+Exit Formatting	Выйти из форматирования
+Explore Community	Обзор сообщества
+Featured by Client	Рекомендуемые
+Founding members has all permissions and can only be changed during upgrade.	У основателей все права; изменить их можно только при обновлении комнаты.
+General	Общие
+Grid View	Сеткой
+Spotlight View	Крупно
+Heading 1	Заголовок 1
+Heading 2	Заголовок 2
+Heading 3	Заголовок 3
+Hide	Скрыть
+Show	Показать
+Hide All	Скрыть все
+Hide Members	Скрыть участников
+Show Members	Показать участников
+History Visibility	Видимость истории
+Ignore	Игнорировать
+Inline Code	Код в строке
+Invite	Пригласить
+Invited	Приглашённые
+Italic	Курсив
+Underline	Подчёркнутый
+Strike Through	Зачёркнутый
+Join	Войти
+Joined	Участники
+Joining	Вход…
+Kick	Исключить
+Kicked	Исключённые
+Learn More	Подробнее
+Leave	Выйти
+Left	Вышедшие
+Legacy Username Color	Старые цвета имён
+List the room in the public directory to make it discoverable by others.	Показать комнату в общем каталоге, чтобы её могли найти.
+List the space in the public directory to make it discoverable by others.	Показать пространство в общем каталоге.
+Load password protected copy of encryption data from device to decrypt your messages.	Загрузить с устройства защищённую паролем копию ключей шифрования.
+Save password protected copy of encryption data on your device to decrypt messages later.	Сохранить на устройство защищённую паролем копию ключей шифрования.
+Local Addresses	Локальные адреса
+Manage	Управление
+Manage Emojis & Stickers	Эмодзи и стикеры
+Manage and customize incremental power levels for users.	Настройка уровней прав для участников.
+Manage space rooms	Комнаты пространства
+Manage your devices on OIDC dashboard.	Управление устройствами в кабинете аккаунта.
+Members	Участники
+Mention @room	Упомянуть всех (@room)
+Contains @room	Содержит @room
+Ping @room	Упоминание @room
+Messages	Сообщения
+Messages in this room are protected by end-to-end encryption.	Сообщения в этой комнате защищены сквозным шифрованием.
+Moderation	Модерация
+Muted	Без звука
+New Chat Room	Новый чат
+New Voice Room	Новая голосовая комната
+New Power Level	Новый уровень прав
+Newest	Сначала новые
+Oldest	Сначала старые
+No Match Found	Ничего не найдено
+No Results found	Ничего не найдено
+No Rooms	Нет комнат
+Notification permission is blocked. Please allow notification permission from browser address bar.	Уведомления запрещены. Разрешите их в адресной строке браузера.
+Notifications	Уведомления
+Notifications are not supported by the system.	Система не поддерживает уведомления.
+Old Room	Старая комната
+Old Space	Старое пространство
+Once enabled, encryption cannot be disabled!	Включённое шифрование нельзя отключить!
+Open Chat	Открыть чат
+Toggle Chat	Чат
+Open New Room	Открыть новую комнату
+Open New Space	Открыть новое пространство
+Options	Параметры
+Ordered List	Нумерованный список
+Unordered List	Маркированный список
+Other	Другое
+Other Settings	Другие настройки
+Pause	Пауза
+Play	Воспроизвести
+Permissions	Разрешения
+Pick emojis and stickers pack from rooms to use in all rooms.	Выберите наборы из комнат, чтобы использовать их везде.
+Pin Message	Закрепить
+Unpin Message	Открепить
+Pin Messages	Закреплять сообщения
+Pinned messages	Закреплённые сообщения
+Pin to Sidebar	Закрепить в боковой панели
+Unpin from Sidebar	Открепить от панели
+Play sound when new message arrive.	Звук при новом сообщении.
+Prevent receiving messages or invites from user by adding their userId.	Не получать сообщения и приглашения от пользователя — добавьте его ID.
+Private personalization data stored within room.	Личные данные, сохранённые в комнате.
+Provide recovery key.	Введите ключ восстановления.
+Publish Address	Опубликовать адрес
+Publish to Directory	Опубликовать в каталоге
+Published Addresses	Опубликованные адреса
+Reason (Optional)	Причина (необязательно)
+Recent	Недавние
+Reject	Отклонить
+Remove	Удалить
+Remove All	Удалить все
+Removed messages	Удалённые сообщения
+Replies	Ответы
+Reply	Ответить
+Reply in Thread	Ответить в ветке
+Report	Пожаловаться
+Result	Результат
+Results	Результаты
+Search Results	Результаты поиска
+Room Access	Доступ к комнате
+Room Avatar	Аватар комнаты
+Room Name	Название комнаты
+Room Overview	Обзор комнаты
+Room Topic	Тема комнаты
+Room Upgrade	Обновление комнаты
+Room details	О комнате
+Rooms	Комнаты
+Rooms (Encrypted)	Комнаты (зашифрованные)
+Save	Сохранить
+Saving your recovery key information	Сохраняем ключ восстановления
+Search	Поиск
+Search or Text Reaction 	Поиск или текстовая реакция
+Securing your backup key	Защищаем ключ копии
+Securing your master signing key	Защищаем главный ключ подписи
+Securing your self signing key	Защищаем ключ подписи устройств
+Securing your user signing key	Защищаем ключ подписи пользователей
+Select All	Выбрать все
+Unselect All	Снять выделение
+Select Keyword	Ключевое слово
+Select Pack	Выбрать набор
+Select a verification method.	Выберите способ проверки.
+Select how the images are being used: as emojis, as stickers, or as both.	Как использовать картинки: как эмодзи, как стикеры или и так, и так.
+Select images from your storage to upload them in pack.	Выберите картинки на устройстве, чтобы добавить в набор.
+Send Encrypted Messages	Отправлять зашифрованные сообщения
+Send Messages	Отправлять сообщения
+Send Reactions	Ставить реакции
+Send Stickers	Отправлять стикеры
+Set Suggested	Сделать рекомендуемой
+Unset Suggested	Убрать из рекомендуемых
+Set a notification preference for message containing given keyword.	Уведомлять о сообщениях с этим словом.
+Set local address so users can join through your homeserver.	Задайте локальный адрес для входа через ваш сервер.
+Setting up cross-signing	Настраиваем перекрёстную подпись
+Setting up your recovery key	Настраиваем ключ восстановления
+Settings	Настройки
+Show your own messages on the right side, in a different shade.	Свои сообщения справа другим цветом.
+Source Code	Исходный код
+Space Access	Доступ к пространству
+Space Avatar	Аватар пространства
+Space Name	Название пространства
+Space Overview	Обзор пространства
+Space Topic	Тема пространства
+Space Upgrade	Обновление пространства
+Spaces	Пространства
+Spoiler	Спойлер
+Start Camera	Включить камеру
+Stop Camera	Выключить камеру
+Start Screenshare	Показать экран
+Stop Screenshare	Остановить показ экрана
+Start or Join Call	Начать или войти в звонок
+Turn Off Microphone	Выключить микрофон
+Turn On Microphone	Включить микрофон
+Turn Off Sound	Выключить звук
+Turn On Sound	Включить звук
+Theme to use when system theme is not enabled.	Тема, если не выбрано «как в системе».
+This option has been moved to 	Эта настройка перенесена в 
+Thumbnail	Миниатюра
+To verify device identity and grant access to encrypted messages.	Чтобы подтвердить устройство и открыть доступ к зашифрованным сообщениям.
+Verify device identity and grant access to encrypted messages.	Подтвердите устройство, чтобы открыть доступ к зашифрованным сообщениям.
+Verify your device before logging out to save your encrypted messages.	Подтвердите устройство перед выходом, чтобы сохранить зашифрованные сообщения.
+Turn off both typing status and read receipts to keep your activity private.	Не показывать другим, что вы печатаете и прочитали сообщения.
+Twitter Emoji	Эмодзи в стиле Twitter
+Unblock User	Разблокировать
+Unverified Device	Неподтверждённое устройство
+Unverified Devices	Неподтверждённые устройства
+Upgrade Room	Обновить комнату
+Upgrade Space	Обновить пространство
+User Menu	Меню пользователя
+Users from other servers can join.	Могут войти пользователи других серверов.
+Verifying this device	Проверка этого устройства
+View All	Показать все
+View Less	Свернуть
+Warning	Внимание
+Use Ctrl + ENTER to send message and ENTER for newline.	Ctrl + Enter — отправить, Enter — новая строка.
