@@ -1,0 +1,329 @@
+/*
+Сатурн: мастерская стикеров. Фото → обрезка → подпись → стикер в личном наборе.
+Картинка обрабатывается в браузере и загружается только на свой сервер.
+SPDX-License-Identifier: AGPL-3.0-only
+*/
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+
+type Props = {
+  baseUrl: string;
+  accessToken: string;
+  userId: string;
+  onClose: () => void;
+  onSend: (mxc: string, shortcode: string, label: string) => void;
+};
+
+const SIZE = 384;
+const PURPLE = '#7C4DFF';
+
+const btn = (primary?: boolean): React.CSSProperties => ({
+  padding: '10px 16px',
+  borderRadius: 12,
+  border: primary ? 'none' : '1px solid #d5cbf3',
+  background: primary ? PURPLE : '#fff',
+  color: primary ? '#fff' : '#1b1636',
+  fontSize: 15,
+  fontWeight: 600,
+  cursor: 'pointer',
+});
+
+const chip = (on: boolean): React.CSSProperties => ({
+  padding: '6px 12px',
+  borderRadius: 20,
+  border: `2px solid ${on ? PURPLE : '#e4ddf6'}`,
+  background: on ? '#e9e0ff' : '#fff',
+  color: '#1b1636',
+  fontSize: 14,
+  cursor: 'pointer',
+});
+
+const translit = (s: string) => {
+  const m: Record<string, string> = {
+    а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y',
+    к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f',
+    х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya',
+  };
+  return s
+    .toLowerCase()
+    .split('')
+    .map((c) => m[c] ?? c)
+    .join('')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 24);
+};
+
+export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: Props) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [img, setImg] = useState<HTMLImageElement>();
+  const [zoom, setZoom] = useState(1);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [shape, setShape] = useState<'circle' | 'rounded' | 'square'>('circle');
+  const [outline, setOutline] = useState(true);
+  const [caption, setCaption] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const drag = useRef<{ x: number; y: number; px: number; py: number }>();
+
+  const draw = useCallback(() => {
+    const cv = canvasRef.current;
+    if (!cv) return;
+    const g = cv.getContext('2d');
+    if (!g) return;
+    g.clearRect(0, 0, SIZE, SIZE);
+    if (!img) {
+      g.fillStyle = '#f3f0fa';
+      g.fillRect(0, 0, SIZE, SIZE);
+      g.fillStyle = '#8a80b0';
+      g.font = '600 20px sans-serif';
+      g.textAlign = 'center';
+      g.fillText('Выберите фото', SIZE / 2, SIZE / 2);
+      return;
+    }
+    const pad = outline ? 14 : 4;
+    const inner = SIZE - pad * 2;
+    const clip = () => {
+      g.beginPath();
+      if (shape === 'circle') g.arc(SIZE / 2, SIZE / 2, inner / 2, 0, Math.PI * 2);
+      else if (shape === 'rounded') g.roundRect(pad, pad, inner, inner, 56);
+      else g.rect(pad, pad, inner, inner);
+    };
+    // белая обводка как у настоящего стикера
+    if (outline) {
+      g.save();
+      g.shadowColor = 'rgba(0,0,0,0.25)';
+      g.shadowBlur = 10;
+      g.shadowOffsetY = 3;
+      g.fillStyle = '#fff';
+      g.beginPath();
+      if (shape === 'circle') g.arc(SIZE / 2, SIZE / 2, inner / 2 + 10, 0, Math.PI * 2);
+      else if (shape === 'rounded') g.roundRect(pad - 10, pad - 10, inner + 20, inner + 20, 64);
+      else g.rect(pad - 10, pad - 10, inner + 20, inner + 20);
+      g.fill();
+      g.restore();
+    }
+    g.save();
+    clip();
+    g.clip();
+    const scale = (Math.max(inner / img.width, inner / img.height)) * zoom;
+    const w = img.width * scale;
+    const h = img.height * scale;
+    g.drawImage(img, SIZE / 2 - w / 2 + pos.x, SIZE / 2 - h / 2 + pos.y, w, h);
+    g.restore();
+    if (caption.trim()) {
+      const text = caption.trim();
+      let fs = 56;
+      g.font = `800 ${fs}px sans-serif`;
+      while (g.measureText(text).width > SIZE - 30 && fs > 22) {
+        fs -= 2;
+        g.font = `800 ${fs}px sans-serif`;
+      }
+      g.textAlign = 'center';
+      g.lineJoin = 'round';
+      g.lineWidth = fs / 4;
+      g.strokeStyle = '#fff';
+      g.strokeText(text, SIZE / 2, SIZE - 22);
+      g.fillStyle = '#5a2edc';
+      g.fillText(text, SIZE / 2, SIZE - 22);
+    }
+  }, [img, zoom, pos, shape, outline, caption]);
+
+  useEffect(draw, [draw]);
+
+  const pick = (f?: File) => {
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    const im = new Image();
+    im.onload = () => {
+      setImg(im);
+      setZoom(1);
+      setPos({ x: 0, y: 0 });
+      URL.revokeObjectURL(url);
+    };
+    im.onerror = () => setError('Не удалось открыть изображение');
+    im.src = url;
+  };
+
+  const pointerDown = (e: React.PointerEvent) => {
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, y: e.clientY, px: pos.x, py: pos.y };
+  };
+  const pointerMove = (e: React.PointerEvent) => {
+    if (!drag.current) return;
+    const k = SIZE / (canvasRef.current?.clientWidth || SIZE);
+    setPos({
+      x: drag.current.px + (e.clientX - drag.current.x) * k,
+      y: drag.current.py + (e.clientY - drag.current.y) * k,
+    });
+  };
+
+  const save = async () => {
+    const cv = canvasRef.current;
+    if (!cv || !img) return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      const blob: Blob = await new Promise((res, rej) =>
+        cv.toBlob((b) => (b ? res(b) : rej(new Error('png'))), 'image/png')
+      );
+      const auth = { Authorization: `Bearer ${accessToken}` };
+      const label = caption.trim() || 'Мой стикер';
+      const code = `${translit(label) || 'sticker'}-${Date.now().toString(36)}`;
+      const up = await fetch(
+        `${baseUrl}/_matrix/media/v3/upload?filename=${encodeURIComponent(`${code}.png`)}`,
+        { method: 'POST', headers: { ...auth, 'Content-Type': 'image/png' }, body: blob }
+      );
+      if (!up.ok) throw new Error('upload');
+      const mxc: string = (await up.json()).content_uri;
+
+      const path = `${baseUrl}/_matrix/client/v3/user/${encodeURIComponent(userId)}/account_data/im.ponies.user_emotes`;
+      const cur = await fetch(path, { headers: auth });
+      const pack = cur.ok ? await cur.json() : {};
+      pack.pack = { display_name: 'Мои стикеры', ...(pack.pack ?? {}) };
+      pack.images = pack.images ?? {};
+      pack.images[code] = {
+        url: mxc,
+        body: label,
+        usage: ['sticker'],
+        info: { w: SIZE, h: SIZE, mimetype: 'image/png', size: blob.size },
+      };
+      const put = await fetch(path, {
+        method: 'PUT',
+        headers: { ...auth, 'Content-Type': 'application/json' },
+        body: JSON.stringify(pack),
+      });
+      if (!put.ok) throw new Error('save');
+      onSend(mxc, code, label);
+      onClose();
+    } catch {
+      setError('Не получилось сохранить стикер. Попробуйте ещё раз.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-label="Мастерская стикеров"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(20,14,40,0.55)',
+        zIndex: 2000,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 12,
+      }}
+      onClick={(e) => e.target === e.currentTarget && !busy && onClose()}
+    >
+      <div
+        style={{
+          background: '#fff',
+          borderRadius: 20,
+          padding: 18,
+          width: 'min(420px, 100%)',
+          maxHeight: '100%',
+          overflowY: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 12,
+          color: '#1b1636',
+          fontFamily: 'inherit',
+        }}
+      >
+        <div style={{ fontSize: 19, fontWeight: 700 }}>Сделать стикер</div>
+        <canvas
+          ref={canvasRef}
+          width={SIZE}
+          height={SIZE}
+          onPointerDown={pointerDown}
+          onPointerMove={pointerMove}
+          onPointerUp={() => (drag.current = undefined)}
+          onClick={() => !img && fileRef.current?.click()}
+          style={{
+            width: '100%',
+            aspectRatio: '1 / 1',
+            borderRadius: 14,
+            background:
+              'repeating-conic-gradient(#f1ecfc 0% 25%, #fff 0% 50%) 50% / 24px 24px',
+            touchAction: 'none',
+            cursor: img ? 'grab' : 'pointer',
+          }}
+        />
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          style={{ display: 'none' }}
+          onChange={(e) => pick(e.target.files?.[0])}
+        />
+        {img && (
+          <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
+            Масштаб
+            <input
+              type="range"
+              min={1}
+              max={4}
+              step={0.05}
+              value={zoom}
+              onChange={(e) => setZoom(Number(e.target.value))}
+              style={{ flex: 1, accentColor: PURPLE }}
+            />
+          </label>
+        )}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" style={chip(shape === 'circle')} onClick={() => setShape('circle')}>
+            Круг
+          </button>
+          <button type="button" style={chip(shape === 'rounded')} onClick={() => setShape('rounded')}>
+            Скруглённый
+          </button>
+          <button type="button" style={chip(shape === 'square')} onClick={() => setShape('square')}>
+            Квадрат
+          </button>
+          <button type="button" style={chip(outline)} onClick={() => setOutline(!outline)}>
+            Белая обводка
+          </button>
+        </div>
+        <input
+          value={caption}
+          maxLength={30}
+          onChange={(e) => setCaption(e.target.value)}
+          placeholder="Подпись (необязательно)"
+          style={{
+            padding: '10px 12px',
+            borderRadius: 12,
+            border: '1px solid #d5cbf3',
+            fontSize: 15,
+            outline: 'none',
+          }}
+        />
+        {error && <div style={{ color: '#e53935', fontSize: 14 }}>{error}</div>}
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between' }}>
+          <button type="button" style={btn()} onClick={() => fileRef.current?.click()} disabled={busy}>
+            {img ? 'Другое фото' : 'Выбрать фото'}
+          </button>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="button" style={btn()} onClick={onClose} disabled={busy}>
+              Отмена
+            </button>
+            <button
+              type="button"
+              style={{ ...btn(true), opacity: !img || busy ? 0.6 : 1 }}
+              onClick={save}
+              disabled={!img || busy}
+            >
+              {busy ? 'Сохраняю…' : 'Готово'}
+            </button>
+          </div>
+        </div>
+        <div style={{ fontSize: 12, color: '#8a80b0' }}>
+          Двигайте фото пальцем или мышкой. Стикер сохранится в «Мои стикеры» и отправится в чат.
+        </div>
+      </div>
+    </div>
+  );
+}

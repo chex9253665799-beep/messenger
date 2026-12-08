@@ -190,6 +190,21 @@ sub(ri, "import { FileDropDialog } from './FileDropDialog';",
         "import { FileDropDialog } from './FileDropDialog';\nimport { MediaRecorderButtons } from './MediaRecorderButtons';")
 sub(ri, '<IconButton onClick={submit} variant="SurfaceVariant" size="300" radii="300">',
         '<MediaRecorderButtons onFile={(f) => handleFiles([f])} />\n              <IconButton onClick={submit} variant="SurfaceVariant" size="300" radii="300">')
+# Мастерская стикеров из фото
+shutil.copy(WEB / "src/StickerMaker.tsx", src / "src/app/features/room/StickerMaker.tsx")
+sub(ri, "import { MediaRecorderButtons } from './MediaRecorderButtons';",
+        "import { MediaRecorderButtons } from './MediaRecorderButtons';\nimport { StickerMaker } from './StickerMaker';")
+sub(ri, "    const [uploadBoard, setUploadBoard] = useState(true);",
+        "    const [uploadBoard, setUploadBoard] = useState(true);\n    const [stickerMaker, setStickerMaker] = useState(false);")
+sub(ri, '<MediaRecorderButtons onFile={(f) => handleFiles([f])} />',
+        '<IconButton onClick={() => setStickerMaker(true)} variant="SurfaceVariant" size="300" radii="300" title="Сделать стикер из фото" aria-label="Сделать стикер из фото">\n'
+        '                <Icon src={Icons.Photo} />\n'
+        '              </IconButton>\n'
+        '              {stickerMaker && (\n'
+        '                <StickerMaker baseUrl={ct.session.baseUrl} accessToken={ct.session.accessToken} userId={ct.session.userId} onClose={() => setStickerMaker(false)} onSend={sendSticker} />\n'
+        '              )}\n'
+        '              <MediaRecorderButtons onFile={(f) => handleFiles([f])} />')
+
 # кружки показываем круглыми
 sub("src/app/components/message/content/VideoContent.tsx",
     "<Box className={classNames(css.RelativeBase, className)} {...props} ref={ref}>",
