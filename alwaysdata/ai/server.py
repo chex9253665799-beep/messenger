@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Сатурн: посредник между окном «ИИ-помощник» и GigaChat.
+"""Сатурн: посредник между окном «ИИ-помощник» и выбранным ИИ (GigaChat, Mistral, Groq, OpenRouter).
 
 - Пускает только пользователей своего Matrix-сервера (проверка токена через /whoami).
 - Ключ GigaChat хранится в ~/saturn-ai/gigachat.key и в браузер не попадает.
@@ -18,10 +18,38 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HOME = os.path.expanduser("~")
 DIR = os.path.join(HOME, "saturn-ai")
 MATRIX = os.environ.get("MATRIX_URL", f"https://{os.environ.get('USER', '')}.alwaysdata.net")
+# Какой ИИ использовать: файл ~/saturn-ai/provider (gigachat | mistral | groq | openrouter)
+PROVIDERS = {
+    "mistral": ("https://api.mistral.ai/v1/chat/completions", "mistral-small-latest"),
+    "groq": ("https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-120b"),
+    "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "openrouter/free"),
+}
+
+
+def provider():
+    try:
+        with open(os.path.join(DIR, "provider"), encoding="utf-8") as f:
+            name = f.read().strip().lower()
+    except FileNotFoundError:
+        name = "gigachat"
+    return name
+
+
+def model_for(name):
+    try:
+        with open(os.path.join(DIR, "model"), encoding="utf-8") as f:
+            m = f.read().strip()
+            if m:
+                return m
+    except FileNotFoundError:
+        pass
+    return PROVIDERS.get(name, ("", MODEL_DEFAULT))[1]
+
+
 OAUTH_URL = os.environ.get("GIGA_OAUTH", "https://ngw.devices.sberbank.ru:9443/api/v2/oauth")
 CHAT_URL = os.environ.get("GIGA_CHAT", "https://gigachat.devices.sberbank.ru/api/v1/chat/completions")
 SCOPE = os.environ.get("GIGA_SCOPE", "GIGACHAT_API_PERS")
-MODEL = os.environ.get("GIGA_MODEL", "GigaChat")
+MODEL_DEFAULT = os.environ.get("GIGA_MODEL", "GigaChat")
 SYSTEM = ("Ты — ИИ-помощник в мессенджере «Сатурн». Отвечай по-русски, понятно и по делу. "
           "Если не уверен — так и скажи.")
 
@@ -42,11 +70,36 @@ def _post(url, headers, body, timeout=60):
         return json.loads(r.read().decode())
 
 
+def read_key():
+    for name in ("api.key", "gigachat.key"):
+        try:
+            with open(os.path.join(DIR, name), encoding="utf-8") as f:
+                return f.read().strip()
+        except FileNotFoundError:
+            continue
+    raise FileNotFoundError("key")
+
+
+def ask(messages):
+    name = provider()
+    if name in PROVIDERS:
+        url = PROVIDERS[name][0]
+        headers = {"Authorization": f"Bearer {read_key()}", "Content-Type": "application/json"}
+        if name == "openrouter":
+            headers["X-Title"] = "Saturn"
+    else:  # GigaChat
+        url = CHAT_URL
+        headers = {"Authorization": f"Bearer {giga_token()}", "Content-Type": "application/json",
+                   "Accept": "application/json"}
+    body = json.dumps({"model": model_for(name), "messages": messages}).encode()
+    data = _post(url, headers, body, timeout=120)
+    return data["choices"][0]["message"]["content"]
+
+
 def giga_token():
     if _token["value"] and time.time() < _token["exp"] - 60:
         return _token["value"]
-    with open(os.path.join(DIR, "gigachat.key"), encoding="utf-8") as f:
-        key = f.read().strip()
+    key = read_key()
     data = _post(OAUTH_URL, {
         "Authorization": f"Basic {key}",
         "RqUID": str(uuid.uuid4()),
@@ -109,21 +162,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, {"error": "Неверный запрос"})
         try:
             with _lock:
-                data = _post(CHAT_URL, {
-                    "Authorization": f"Bearer {giga_token()}",
-                    "Content-Type": "application/json",
-                    "Accept": "application/json",
-                }, json.dumps({"model": MODEL, "messages": clean}).encode(), timeout=120)
-            answer = data["choices"][0]["message"]["content"]
+                answer = ask(clean)
             return self._send(200, {"answer": answer})
         except FileNotFoundError:
-            return self._send(503, {"error": "ИИ не настроен: нет ключа GigaChat на сервере."})
+            return self._send(503, {"error": "ИИ не настроен: нет ключа на сервере."})
         except urllib.error.HTTPError as e:
             if e.code == 401:
                 _token["value"] = None
-            return self._send(502, {"error": f"GigaChat ответил ошибкой {e.code}. Попробуйте позже."})
+            return self._send(502, {"error": ("Слишком много вопросов подряд — подождите минуту." if e.code == 429 else f"ИИ ответил ошибкой {e.code}. Попробуйте позже.")})
         except (urllib.error.URLError, KeyError, ValueError, ssl.SSLError):
-            return self._send(502, {"error": "Не удалось связаться с GigaChat."})
+            return self._send(502, {"error": "Не удалось связаться с ИИ."})
 
 
 if __name__ == "__main__":

@@ -13,14 +13,28 @@ cat > "$DIR/run.sh" <<RUN
 exec python3 "$DIR/server.py"
 RUN
 chmod 700 "$DIR/run.sh"
-if [ ! -s "$DIR/gigachat.key" ]; then
-  echo
-  echo "Вставьте «Authorization key» из личного кабинета GigaChat (символы не отображаются):"
-  read -rs KEY; echo
-  [ -n "$KEY" ] || { echo "Ключ пустой — запустите скрипт ещё раз."; exit 1; }
-  printf '%s' "$KEY" > "$DIR/gigachat.key"; unset KEY
-  chmod 600 "$DIR/gigachat.key"
+echo
+echo "Какой ИИ подключить?"
+echo "  1) Mistral    — Франция, бесплатный план Experiment"
+echo "  2) Groq       — бесплатный план, не учится на ваших данных"
+echo "  3) OpenRouter — бесплатные модели (:free), малые лимиты"
+echo "  4) GigaChat   — Сбер"
+read -rp "Номер [1]: " N
+case "${N:-1}" in
+  2) P=groq ;; 3) P=openrouter ;; 4) P=gigachat ;; *) P=mistral ;;
+esac
+printf '%s' "$P" > "$DIR/provider"
+echo
+if [ "$P" = gigachat ]; then
+  echo "Вставьте «Authorization key» из кабинета GigaChat (символы не отображаются):"
+else
+  echo "Вставьте API-ключ $P (символы не отображаются):"
 fi
+read -rs KEY; echo
+[ -n "$KEY" ] || { echo "Ключ пустой — запустите скрипт ещё раз."; exit 1; }
+rm -f "$DIR/gigachat.key"
+printf '%s' "$KEY" > "$DIR/api.key"; unset KEY
+chmod 600 "$DIR/api.key" "$DIR/provider"
 python3 -m py_compile "$DIR/server.py"
 echo
 echo "Готово. Добавьте сайт в alwaysdata:"
