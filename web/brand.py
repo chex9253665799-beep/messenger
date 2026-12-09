@@ -438,6 +438,20 @@ if n1 != 2 or t.count("onClick={saturnClick}") != 2:
     problems.append("Message.tsx: меню по нажатию не подключено")
 (src / msg).write_text(t, encoding="utf-8")
 
+# «Удалить чат» (у всех — для админа, у себя — для всех) рядом с «Покинуть чат»
+rni = "src/app/features/room-nav/RoomNavItem.tsx"
+shutil.copy(WEB / "src/DeleteChat.tsx", src / "src/app/features/room-nav/DeleteChat.tsx")
+t = (src / rni).read_text(encoding="utf-8")
+a = t.find("<LeaveRoomPrompt")
+b = t.find("          </UseStateProvider>\n", a)
+if a > 0 and b > a:
+    t = t[:b + len("          </UseStateProvider>\n")] + "          <DeleteChatMenuItem roomId={roomId} requestClose={requestClose} />\n" + t[b + len("          </UseStateProvider>\n"):]
+    t = t.replace("import { LeaveRoomPrompt } from '../../components/leave-room-prompt';",
+                  "import { LeaveRoomPrompt } from '../../components/leave-room-prompt';\nimport { DeleteChatMenuItem } from './DeleteChat';", 1)
+    (src / rni).write_text(t, encoding="utf-8")
+else:
+    problems.append("RoomNavItem: «Удалить чат» не добавлен")
+
 # ===== Главный экран: без «Войти по адресу», «Новая группа», светлый фон с Сатурном =====
 t = (src / hm).read_text(encoding="utf-8")
 a = t.find("              <UseStateProvider initial={false}>", t.find("<PageNav"))
