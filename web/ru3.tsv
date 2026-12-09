@@ -1,0 +1,171 @@
+Unknown Error	Неизвестная ошибка
+Unkonw Error	Неизвестная ошибка
+Unkonwn Error	Неизвестная ошибка
+Unknown error	Неизвестная ошибка
+Unknown error.	Неизвестная ошибка.
+Missing auth flow!	Не удалось получить способ входа!
+Failed to reset cross signing. No cross signing keys available.	Не удалось сбросить проверку устройств: нет ключей.
+Failed to verify. Signature upload request failed.	Не удалось подтвердить: ошибка отправки подписи.
+Unexpected Error!	Непредвиденная ошибка!
+Anyone you have verified with will see security alerts and your encryption backup will be lost. You almost certainly do not want to do this, unless you have lost	Все, с кем вы подтверждались, увидят предупреждения, а резервная копия ключей будет потеряна. Делайте это, только если вы потеряли
+or	или
+and every device you can verify from.	и все устройства, с которых можно подтвердить.
+Invite Only	Только по приглашению
+Space Members or Knock	Участники сообщества или по запросу
+Space Members	Участники сообщества
+Recovery Passphrase	Фраза восстановления
+Recovery Key	Ключ восстановления
+Failed to import to CrossSigningSecrets keys!	Не удалось импортировать ключи!
+Provide recovery key.	Введите ключ восстановления.
+All Messages	Все сообщения
+Invalid recovery passphrase.	Неверная фраза восстановления.
+Invalid recovery key.	Неверный ключ восстановления.
+Cinny Logo	Сатурн
+Cinny logo	Сатурн
+Special privileged users can be assigned during creation. These users have elevated control and can only be modified during a upgrade.	При создании можно назначить основателей. У них расширенные права, изменить их можно только при обновлении чата.
+Enable Markdown	Включить Markdown
+Unknown Room	Неизвестный чат
+Personal Pack	Мои стикеры
+Unknown Pack	Набор
+No Results found	Ничего не найдено
+Unknown error occurs while decrypting message.	Не удалось расшифровать сообщение.
+Unnamed File	Файл без названия
+Open File	Открыть файл
+Open PDF	Открыть PDF
+Failed to load thumbnail	Не удалось загрузить превью
+Thumbnail	Превью
+Failed to join. Unknown Error.	Не удалось войти. Неизвестная ошибка.
+Failed to register.	Не удалось зарегистрироваться.
+Verify Email	Подтвердить почту
+Failed to send verification Email request.	Не удалось отправить письмо для подтверждения.
+Invalid Password!	Неверный пароль!
+Invalid registration token provided.	Неверный код приглашения.
+To perform this action you need to authenticate yourself by SSO login.	Для этого действия нужно войти через SSO.
+Failed to submit Terms and Condition Acceptance.	Не удалось принять условия.
+Remove All	Удалить все
+You are promoting the user to have the same power as yourself! You will not be able to change their power afterward. Are you sure?	Вы даёте пользователю такие же права, как у себя! Потом изменить их будет нельзя. Продолжить?
+Mutual Rooms	Общие чаты
+Block User	Заблокировать
+Turn On Microphone	Включить микрофон
+Turn On Sound	Включить звук
+Start Camera	Включить камеру
+Start Screenshare	Показать экран
+Spotlight View	Крупный план
+Camera off	Камера выключена
+Camera permission denied	Нет доступа к камере
+No camera found	Камера не найдена
+Camera is in use by another app	Камера занята другим приложением
+Unable to access camera	Не удалось открыть камеру
+Open Chat	Открыть чат
+New Message Event	Новое событие
+Create and send a new message event within the room.	Создать и отправить событие в чат.
+Compose	Создать
+Room State	Состояние чата
+State events of the room.	События состояния чата.
+State Event Type	Тип события состояния
+Message Event Type	Тип события
+State Key (Optional)	Ключ состояния (необязательно)
+State Event	Событие состояния
+Loading...	Загрузка…
+Once enabled, encryption cannot be disabled!	После включения шифрование нельзя отключить!
+After Invite	После приглашения
+After Join	После входа
+Room Access	Доступ к чату
+Change how people can join the room.	Как можно войти в чат.
+List the room in the public directory to make it discoverable by others.	Показывать чат в общем каталоге, чтобы его могли найти.
+Room Upgrade	Обновление чата
+Upgrade Room	Обновить чат
+Old Room	Старый чат
+Open New Room	Открыть новый чат
+No Results	Ничего не найдено
+& Above	и выше
+Used Power Level	Уровень используется
+You have to remove its use before you can delete it.	Сначала уберите его у участников, потом удаляйте.
+Once this feature is enabled, it can't be disabled after the room is created.	После создания чата отключить шифрование будет нельзя.
+New Chat Room	Новая группа
+Set Suggested	Рекомендовать
+Pin to Sidebar	Закрепить
+Join room error message	Ошибка входа в чат
+Find helpful messages in your community by searching with related keywords.	Ищите сообщения по ключевым словам.
+This room has been replaced and is no longer active.	Этот чат заменён новым и больше не активен.
+Failed to join replacement room!	Не удалось войти в новый чат!
+Show Members	Участники
+Preset	Быстрый выбор
+Presets	Быстрый выбор
+No reason provided	Причина не указана
+Report this message to server, which may then notify the appropriate people to take action.	Пожаловаться на сообщение администратору сервера.
+Newly Joined	Новый участник
+Name Changed	Сменил(а) имя
+Avatar Changed	Сменил(а) аватар
+Profile Changed	Изменил(а) профиль
+No Rooms	Нет чатов
+You do not have any Rooms to display yet.	У вас пока нет чатов.
+Material sound resources	Звуки Material
+Find this device in	Найдите это устройство в разделе
+Devices/Sessions	«Устройства»
+section.	.
+If you do not have any verified device press the	Если других подтверждённых устройств нет, нажмите кнопку
+&quot;Verify Manually&quot;	«Подтвердить вручную»
+button.	.
+Start verification from other device or verify manually.	Начните проверку с другого устройства или подтвердите вручную.
+Learn More	Подробнее
+Select All	Выбрать все
+Badge:	Значок:
+1-to-1 Chats (Encrypted)	Личные чаты (зашифрованные)
+Notify Silent	Без звука
+Notify Loud	Со звуком
+Email Notifications	Уведомления на почту
+Send notification to your email.	Присылать уведомления на почту.
+Notifications are not supported by the system.	Система не поддерживает уведомления.
+No IndexedDB support found. This application requires IndexedDB to store session data locally. Please make sure your browser support IndexedDB and have it enabled.	Браузер не поддерживает IndexedDB, а она нужна, чтобы хранить данные на устройстве. Включите её или откройте «Сатурн» в другом браузере.
+What is IndexedDB?	Что такое IndexedDB?
+Your request to login has been failed for unknown reasons.	Не удалось войти по неизвестной причине.
+Token Login	Вход по токену
+Weak Password. Password rejected by server please choosing more strong Password.	Слишком простой пароль. Придумайте пароль сложнее.
+Short Password. Password rejected by server please choosing more long Password.	Слишком короткий пароль. Придумайте пароль длиннее.
+Failed to register. Unknown Reason.	Не удалось зарегистрироваться. Неизвестная причина.
+Failed to reset password.	Не удалось сбросить пароль.
+New message	Новое сообщение
+Invitation	Приглашение
+You have unread notifications in Cinny.	У вас непрочитанные сообщения в «Сатурне».
+Connecting...	Подключение…
+Build a space for your community.	Создайте сообщество.
+Start a private, encrypted chat by entering a user ID.	Личный зашифрованный чат по логину пользователя.
+Find and explore public rooms and spaces featured by client provider.	Открытые чаты и сообщества.
+Build a Room for Real-Time Conversations.	Создайте группу для общения.
+When someone you share a room with sends you an invite, it’ll show up here.	Здесь появятся приглашения от людей из ваших чатов.
+Invites from people outside your rooms will appear here.	Здесь появятся приглашения от незнакомых людей.
+Spam Invite	Спам
+Some of the following invites may contain harmful content or have been sent by banned users.	Некоторые приглашения могут быть опасными или от заблокированных пользователей.
+View All	Показать все
+Invites detected as spam appear here.	Здесь появятся приглашения, похожие на спам.
+This feature is not supported by your homeserver!	Сервер не поддерживает эту функцию!
+Unverified Devices	Неподтверждённые устройства
+Unknown Space	Неизвестное сообщество
+Failed to join replacement space!	Не удалось войти в новое сообщество!
+Unknown	Неизвестно
+removed the main address	удалил(а) основной адрес
+updated the room addresses	обновил(а) адреса чата
+changed the server access control list	изменил(а) доступ серверов
+does not changed their profile	не изменил(а) профиль
+Default user power level	Права по умолчанию
+Send messages	Отправка сообщений
+Change room state	Изменение настроек
+Ban members	Блокировка участников
+Kick members	Исключение участников
+Remove messages	Удаление сообщений
+Invite members	Приглашение участников
+set the power levels	изменил(а) права
+removed the room avatar	удалил(а) аватар чата
+changed the room avatar	сменил(а) аватар чата
+set the room avatar	установил(а) аватар чата
+allowed guests to join	разрешил(а) вход гостям
+blocked guests from joining	запретил(а) вход гостям
+updated the pinned messages	обновил(а) закреплённые сообщения
+their profile picture	аватар
+created the room	создал(а) чат
+IP literals	IP-адреса
+To reset your end-to-end encryption cross-signing identity, you need to approve this request from your account dashboard.	Чтобы сбросить ключи шифрования, подтвердите запрос в настройках аккаунта на сервере.
+Inbox	Уведомления
+Home	Главная
+Rooms	Чаты

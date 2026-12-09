@@ -218,6 +218,34 @@ def translate():
         if t != o:
             f.write_text(t, encoding="utf-8")
             total += 1
+    # Третий словарь: любые оставшиеся английские строки в кавычках и в тексте JSX
+    pairs3 = []
+    for line in (WEB / "ru3.tsv").read_text(encoding="utf-8").splitlines():
+        if "\t" in line:
+            en, ru = line.split("\t", 1)
+            pairs3.append((en.strip(), ru))
+    pairs3.sort(key=lambda x: -len(x[0]))
+    comp3 = []
+    for en, ru in pairs3:
+        words = r"\s+".join(re.escape(w) for w in en.split())
+        comp3.append((en.split()[0], ru, [
+            re.compile(r"(>)(\s*)" + words + r"(\s*)(?=[<{])"),
+            re.compile(r"(')()" + words + r"()(?=')"),
+            re.compile(r'(")()' + words + r'()(?=")'),
+            re.compile(r"(`)()" + words + r"()(?=`)"),
+        ]))
+    for f in (src / "src").rglob("*.tsx"):
+        t = f.read_text(encoding="utf-8")
+        o = t
+        for first, ru, pats in comp3:
+            if first not in t:
+                continue
+            for i, pat in enumerate(pats):
+                r = ru.replace("'", "’") if i == 1 else ru.replace('"', "»") if i == 2 else ru
+                t = pat.sub(lambda m, r=r: m.group(1) + m.group(2) + r + m.group(3), t)
+        if t != o:
+            f.write_text(t, encoding="utf-8")
+            total += 1
     print(f"Переведено строк интерфейса: {total}")
 translate()
 
@@ -414,7 +442,7 @@ idx2.write_text(idx2.read_text(encoding="utf-8").replace("</head>", "<style>" + 
 
 # Приветственный экран: значок Сатурна большой и бледный — за текстом, а не над ним
 wpp = "src/app/pages/client/WelcomePage.tsx"
-sub(wpp, 'icon={<img width="70" height="70" src={CinnySVG} alt="Cinny Logo" />}', 'icon={<span />}')
+sub(wpp, 'icon={<img width="70" height="70" src={CinnySVG} alt="Сатурн" />}', 'icon={<span />}')
 sub(wpp, "        <PageHeroSection>", """        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <img src={CinnySVG} alt="" aria-hidden style={{ position: 'absolute', width: 360, height: 360, opacity: 0.14, pointerEvents: 'none', borderRadius: 80 }} />
         <PageHeroSection style={{ position: 'relative' }}>""")
@@ -451,6 +479,62 @@ if a > 0 and b > a:
     (src / rni).write_text(t, encoding="utf-8")
 else:
     problems.append("RoomNavItem: «Удалить чат» не добавлен")
+
+# Начало чата по-русски; «Пригласить участника» только в группах
+ri3 = "src/app/components/room-intro/RoomIntro.tsx"
+sub(ri3, "'This is the beginning of conversation.'", "'Начало переписки.'")
+sub(ri3, "              {'Created by '}\n              <b>@{creatorName}</b>\n              {` on ${timeDayMonthYear(ts)} ${timeHourMinute(ts, hour24Clock)}`}",
+         "              {'Создал(а) '}\n              <b>{creatorName}</b>\n              {` · ${timeDayMonthYear(ts)} ${timeHourMinute(ts, hour24Clock)}`}")
+sub(ri3, "          <Button onClick={() => setInvitePrompt(true)} variant=\"Secondary\" size=\"300\" radii=\"300\">\n            <Text size=\"B300\">Пригласить участника</Text>\n          </Button>",
+         "          {!ct.directRooms.read.has(roomId) && (\n          <Button onClick={() => setInvitePrompt(true)} variant=\"Secondary\" size=\"300\" radii=\"300\">\n            <Text size=\"B300\">Пригласить участника</Text>\n          </Button>\n          )}")
+# Аватар в сообщениях: цветной круг с первой буквой имени вместо серого человечка
+sub(msg, "          alt={displayName}\n          renderFallback={() => <Icon size=\"200\" src={Icons.User} filled />}",
+         "          alt={displayName}\n          renderFallback={() => <Text size=\"H6\" style={{ fontWeight: 700 }}>{(displayName || userId.slice(1)).trim().charAt(0).toUpperCase()}</Text>}")
+sub(msg, "        className={css.MessageAvatar}\n        as=\"button\"\n        size=\"300\"",
+         "        className={css.MessageAvatar}\n        as=\"button\"\n        size=\"300\"\n        radii=\"Pill\"")
+
+# Оставшиеся английские фразы, собранные из кусочков
+sub("src/app/features/search/Search.tsx",
+    "Тип <b>#</b> for rooms, <b>@</b> for DMs and <b>*</b> for spaces. Hotkey:{' '}",
+    "Введите <b>#</b> — чаты, <b>@</b> — люди, <b>*</b> — сообщества. Быстрый поиск:{' '}", False)
+sub("src/app/pages/client/ClientNonUIFeatures.tsx", "body: `You have ${count} new invitation request.`",
+    "body: `Новых приглашений: ${count}`", False)
+sub("src/app/components/message/Time.tsx", "time = `Yesterday ${formattedTime}`;", "time = `Вчера ${formattedTime}`;", False)
+sub("src/app/features/settings/devices/Verification.tsx",
+    "<b>{learnMore ? 'Свернуть' : 'Learn More'}</b>", "<b>{learnMore ? 'Свернуть' : 'Подробнее'}</b>", False)
+ev = src / "src/app/features/common-settings/activity/Events.tsx"
+if ev.exists():
+    t = ev.read_text(encoding="utf-8")
+    for a, b in [("'public'", "'открытый'"), ("'invite only'", "'только по приглашению'"),
+                 ("'space members or knock'", "'участники сообщества или по запросу'"),
+                 ("'space members'", "'участники сообщества'"), ("'after invite'", "'после приглашения'"),
+                 ("'after join'", "'после входа'"), ("'all messages'", "'все сообщения'"),
+                 ("<>upgraded this room{", "<>обновил(а) чат{"),
+                 ("{removed ? 'removed' : 'added'}", "{removed ? 'убрал(а)' : 'добавил(а)'}"),
+                 ("{removed ? 'from' : 'to'} the space", "{removed ? 'из сообщества' : 'в сообщество'}"),
+                 ("'unlinked this room from' : 'linked this room to'", "'отвязал(а) чат от' : 'привязал(а) чат к'"),
+                 ("<>removed a message{reason ? ` (reason: ${reason})` : ''}</>", "<>удалил(а) сообщение{reason ? ` (причина: ${reason})` : ''}</>"),
+                 ("{!prevAvatar ? 'set' : 'changed'} their profile picture", "{!prevAvatar ? 'установил(а)' : 'сменил(а)'} аватар"),
+                 ("<>invited {", "<>пригласил(а) {"), ("<>banned {", "<>заблокировал(а) {"),
+                 ("<>unbanned {", "<>разблокировал(а) {"), ("<>revoked invitation of {", "<>отозвал(а) приглашение {"),
+                 ("<>declined join request of {", "<>отклонил(а) запрос {"), ("<>kicked {", "<>исключил(а) {"),
+                 ("<>reacted with {", "<>отреагировал(а) {"), ("'default')} to{' '}", "'по умолчанию')} →{' '}"),
+                 ("?? 'default')}", "?? 'по умолчанию')}")]:
+        t = t.replace(a, b)
+    ev.write_text(t, encoding="utf-8")
+
+for f_, a_, b_ in [
+    ("src/app/components/editor/Toolbar.tsx", "{`Exit ${KeySymbol.Hyper}`}", "{`Выход ${KeySymbol.Hyper}`}"),
+    ("src/app/features/common-settings/activity/Events.tsx", "'Включено' : 'Disabled'", "'Включено' : 'Выключено'"),
+    ("src/app/pages/auth/SSOLogin.tsx", "`Continue with ${name}`", "`Войти через ${name}`"),
+    ("src/app/pages/auth/AuthRoot.tsx", "Failed to connect. Homeserver configuration found with ${autoDiscoveryError.host} appears unusable.",
+        "Не удалось подключиться: настройки сервера ${autoDiscoveryError.host} не работают."),
+    ("src/app/pages/client/ClientRoot.tsx", "Failed to load. ${initState.error.message}", "Не удалось загрузить: ${initState.error.message}"),
+    ("src/app/components/RoomNotificationSwitcher.tsx", "[RoomNotificationMode.Unset]: 'Default',", "[RoomNotificationMode.Unset]: 'По умолчанию',"),
+    ("src/app/features/common-settings/developer-tools/DevelopTools.tsx", ": 'Default'}", ": 'По умолчанию'}"),
+    ("src/app/features/settings/general/General.tsx", ": 'Custom';", ": 'Свой';"),
+]:
+    sub(f_, a_, b_, False)
 
 # ===== Главный экран: без «Войти по адресу», «Новая группа», светлый фон с Сатурном =====
 t = (src / hm).read_text(encoding="utf-8")
