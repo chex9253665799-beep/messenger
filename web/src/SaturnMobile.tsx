@@ -27,6 +27,7 @@ import { Settings, SettingsPages } from '../../../features/settings';
 import { Modal500 } from '../../../components/Modal500';
 import { searchModalAtom } from '../../../state/searchModal';
 import { AppearancePanel } from '../../../features/room/ChatTheme';
+import { OnlineDot, roomsWithPeer } from '../../../components/SaturnPresence';
 import { postJoin } from 'neurone/lib/api/matrix/client/v3/rooms';
 import { parseMatrixResp } from 'neurone/lib/matrix-request';
 import { useInviteRooms } from '../../../hooks/storage/useInviteRooms';
@@ -533,7 +534,7 @@ export function NewChatPanel({ onClose }: { onClose: () => void }) {
 
   const open = async (uid: string) => {
     setErr(undefined);
-    const existing = getUserDirectRooms(ct, uid);
+    const existing = roomsWithPeer(ct, uid);
     if (existing.length > 0) {
       onClose();
       navigate(getHomeRoomPath(existing[0]));
@@ -589,7 +590,10 @@ export function NewChatPanel({ onClose }: { onClose: () => void }) {
       {people && !shown.length && !typedId && <div className="saturn-empty">Пока никого нет. Пригласите людей по ссылке-приглашению.</div>}
       {shown.map((p) => (
         <button type="button" key={p.id} className="saturn-row" disabled={!!busy} onClick={() => open(p.id)}>
-          <Letter name={p.name} />
+          <span style={{ position: 'relative', display: 'inline-flex' }}>
+            <Letter name={p.name} />
+            <OnlineDot userId={p.id} />
+          </span>
           <div>
             <div className="saturn-row-title">{p.name}</div>
             <div className="saturn-row-sub">{busy === p.id ? 'Создаём чат…' : p.id.slice(1).split(':')[0]}</div>

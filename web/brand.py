@@ -567,6 +567,31 @@ if old_t in t:
 else:
     problems.append("Message.tsx: галочки не добавлены")
 
+# Кто в сети: зелёная точка в списке чатов и «в сети» в шапке личного чата
+shutil.copy(WEB / "src/SaturnPresence.tsx", src / "src/app/components/SaturnPresence.tsx")
+rni2 = src / "src/app/features/room-nav/RoomNavItem.tsx"
+t = rni2.read_text(encoding="utf-8")
+a = t.find('            <Avatar size="400" radii="Pill">')
+b = t.find("            </Avatar>", a)
+if a > 0 and b > a:
+    t = (t[:a] + "            <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>\n" + t[a:b]
+         + "            </Avatar>\n            <OnlineDot roomId={roomId} />\n            </span>" + t[b + len("            </Avatar>"):])
+    t = t.replace("import { DeleteChatMenuItem } from './DeleteChat';",
+                  "import { DeleteChatMenuItem } from './DeleteChat';\nimport { OnlineDot } from '../../components/SaturnPresence';", 1)
+    rni2.write_text(t, encoding="utf-8")
+else:
+    problems.append("RoomNavItem: точка «в сети» не добавлена")
+rvh2 = src / "src/app/features/room/RoomViewHeader.tsx"
+t = rvh2.read_text(encoding="utf-8")
+o = "              <RoomAccessIndicator roomId={roomId} />\n            </Box>\n"
+if o in t:
+    t = t.replace(o, o + "            <PresenceLine roomId={roomId} />\n", 1)
+    k = t.find("\nimport ")
+    t = t[:k] + "\nimport { PresenceLine } from '../../components/SaturnPresence';" + t[k:]
+    rvh2.write_text(t, encoding="utf-8")
+else:
+    problems.append("RoomViewHeader: «в сети» не добавлено")
+
 # ===== Главный экран: без «Войти по адресу», «Новая группа», светлый фон с Сатурном =====
 t = (src / hm).read_text(encoding="utf-8")
 a = t.find("              <UseStateProvider initial={false}>", t.find("<PageNav"))
