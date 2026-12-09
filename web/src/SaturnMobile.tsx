@@ -12,6 +12,7 @@ import {
   getDirectCreatePath,
   getDirectRoomPath,
   getHomePath,
+  getHomeRoomPath,
   getInboxPath,
   getSpacePath,
 } from '../../pathUtils';
@@ -29,11 +30,11 @@ import { AppearancePanel } from '../../../features/room/ChatTheme';
 import { postJoin } from 'neurone/lib/api/matrix/client/v3/rooms';
 import { parseMatrixResp } from 'neurone/lib/matrix-request';
 import { useInviteRooms } from '../../../hooks/storage/useInviteRooms';
-import { addRoomIdToMDirect } from '../../../utils/matrix';
+import { addRoomIdToMDirect, getUserDirectRooms } from '../../../utils/matrix';
 import { deleteInviteRooms } from '../../../../client/syncWriter/utils';
 
 const PURPLE = 'var(--saturn-accent, #7C4DFF)';
-type PanelId = 'status' | 'communities' | 'calls';
+type PanelId = 'status' | 'communities' | 'calls' | 'newchat';
 // какая вкладка открыта — общая для нижних вкладок (телефон) и левой панели (компьютер)
 export const saturnTabAtom = atom<PanelId | undefined>(undefined);
 
@@ -61,7 +62,7 @@ export function SaturnMenuItems({ requestClose }: { requestClose: () => void }) 
   );
   return (
     <>
-      {item('Новый чат', Icons.Message, () => navigate(getDirectCreatePath()))}
+      {item('Новый чат', Icons.Message, () => saturnOpen('newchat'))}
       {item('Новая группа', Icons.HashPlus, () => openCreateRoom())}
       {item('Связанные устройства', Icons.Monitor, () => saturnOpen('devices'))}
       {item('Уведомления', Icons.Bell, () => navigate(getInboxPath()))}
@@ -501,10 +502,122 @@ export function SaturnRail({ bottom }: { bottom?: React.ReactNode }) {
   );
 }
 
+/* ---------- «Новый чат»: список людей сервера, как контакты в WhatsApp ---------- */
+type Person = { id: string; name: string };
+export function NewChatPanel({ onClose }: { onClose: () => void }) {
+  const ct = useClient();
+  const navigate = useNavigate();
+  const { api } = useApi();
+  const me = ct.session.userId;
+  const server = me.split(':').slice(1).join(':');
+  const [people, setPeople] = useState<Person[]>();
+  const [q, setQ] = useState('');
+  const [busy, setBusy] = useState<string>();
+  const [err, setErr] = useState<string>();
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const rid = await statusRoom(api, me);
+        const data = await api('GET', `/_matrix/client/v3/rooms/${encodeURIComponent(rid)}/joined_members`);
+        const list: Person[] = Object.entries<any>(data.joined ?? {})
+          .filter(([id]) => id !== me)
+          .map(([id, v]) => ({ id, name: v?.display_name || id.slice(1).split(':')[0] }))
+          .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+        setPeople(list);
+      } catch {
+        setPeople([]);
+      }
+    })();
+  }, [api, me]);
+
+  const open = async (uid: string) => {
+    setErr(undefined);
+    const existing = getUserDirectRooms(ct, uid);
+    if (existing.length > 0) {
+      onClose();
+      navigate(getHomeRoomPath(existing[0]));
+      return;
+    }
+    setBusy(uid);
+    try {
+      await api('GET', `/_matrix/client/v3/profile/${encodeURIComponent(uid)}`);
+    } catch {
+      setBusy(undefined);
+      setErr('Такого пользователя нет на сервере');
+      return;
+    }
+    try {
+      const r = await api('POST', '/_matrix/client/v3/createRoom', {
+        is_direct: true,
+        invite: [uid],
+        preset: 'trusted_private_chat',
+        creation_content: { 'm.federate': false },
+        initial_state: [{ type: 'm.room.encryption', state_key: '', content: { algorithm: 'm.megolm.v1.aes-sha2' } }],
+      });
+      await addRoomIdToMDirect(ct, r.room_id, uid);
+      onClose();
+      navigate(getHomeRoomPath(r.room_id));
+    } catch (e) {
+      setErr(`Не удалось создать чат: ${e instanceof Error ? e.message : e}`);
+    }
+    setBusy(undefined);
+  };
+
+  const ql = q.trim().toLowerCase().replace(/^@/, '');
+  const shown = (people ?? []).filter((p) => !ql || p.name.toLowerCase().includes(ql) || p.id.toLowerCase().includes(ql));
+  const typedId = ql && !shown.length ? (ql.includes(':') ? `@${ql}` : `@${ql}:${server}`) : undefined;
+
+  return (
+    <Panel title="Новый чат" onClose={onClose}>
+      <div style={{ padding: '0 8px 8px' }}>
+        <input
+          autoFocus
+          className="saturn-search"
+          style={{ cursor: 'text', outline: 'none' }}
+          placeholder="Имя или логин…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+      </div>
+      <button type="button" className="saturn-row" onClick={() => { onClose(); saturnOpen('newgroup'); }}>
+        <div className="saturn-icon-circle"><Icon src={Icons.Plus} /></div>
+        <div className="saturn-row-title">Новая группа</div>
+      </button>
+      <div className="saturn-section">Люди в «Сатурне»</div>
+      {people === undefined && <div className="saturn-empty">Загрузка…</div>}
+      {people && !shown.length && !typedId && <div className="saturn-empty">Пока никого нет. Пригласите людей по ссылке-приглашению.</div>}
+      {shown.map((p) => (
+        <button type="button" key={p.id} className="saturn-row" disabled={!!busy} onClick={() => open(p.id)}>
+          <Letter name={p.name} />
+          <div>
+            <div className="saturn-row-title">{p.name}</div>
+            <div className="saturn-row-sub">{busy === p.id ? 'Создаём чат…' : p.id.slice(1).split(':')[0]}</div>
+          </div>
+        </button>
+      ))}
+      {typedId && (
+        <button type="button" className="saturn-row" disabled={!!busy} onClick={() => open(typedId)}>
+          <Letter name={ql} />
+          <div>
+            <div className="saturn-row-title">Написать «{ql}»</div>
+            <div className="saturn-row-sub">{busy ? 'Создаём чат…' : 'по логину'}</div>
+          </div>
+        </button>
+      )}
+      {err && <div className="saturn-note" style={{ color: '#b3261e' }}>{err}</div>}
+    </Panel>
+  );
+}
+
 /* ---------- как в WhatsApp: если тебя добавили в чат или группу — он сразу появляется в списке ---------- */
 const triedInvites = new Set<string>();
 function AutoJoinInvites() {
   const ct = useClient();
+  const { api } = useApi();
+  useEffect(() => {
+    statusRoom(api, ct.session.userId).catch(() => undefined);
+  }, [api, ct]);
   const invites = useInviteRooms().value;
   useEffect(() => {
     (invites ?? []).forEach(async (inv) => {
@@ -541,6 +654,8 @@ export function SaturnHomeExtras() {
       if (what === 'settings') setSettings(SettingsPages.GeneralPage);
       if (what === 'devices') setSettings(SettingsPages.DevicesPage);
       if (what === 'appearance') setAppearance(true);
+      if (what === 'newchat') setPanel('newchat');
+      if (what === 'newgroup') openCreateRoom();
     };
     window.addEventListener('saturn-open', onOpen);
     return () => {
@@ -562,7 +677,7 @@ export function SaturnHomeExtras() {
       <div className="saturn-fab-group saturn-mobile-only" style={{ bottom: 84 }}>
         {fabMenu && (
           <div className="saturn-fab-menu">
-            <button type="button" onClick={() => { setFabMenu(false); navigate(getDirectCreatePath()); }}>
+            <button type="button" onClick={() => { setFabMenu(false); setPanel('newchat'); }}>
               Новый чат
             </button>
             <button type="button" onClick={() => { setFabMenu(false); openCreateRoom(); }}>
@@ -602,6 +717,7 @@ export function SaturnHomeExtras() {
       {panel === 'status' && <StatusPanel onClose={() => setPanel(undefined)} />}
       {panel === 'communities' && <CommunitiesPanel onClose={() => setPanel(undefined)} />}
       {panel === 'calls' && <CallsPanel onClose={() => setPanel(undefined)} />}
+      {panel === 'newchat' && <NewChatPanel onClose={() => setPanel(undefined)} />}
 
       {settings !== undefined && (
         <Modal500 requestClose={() => setSettings(undefined)}>

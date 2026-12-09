@@ -466,7 +466,7 @@ if j > 0:
     t = t[:j] + "                          Новая группа" + t[j + len("                          Создать чат"):]
     k = t.rfind("              <NavItem variant=\"Background\" radii=\"400\" aria-selected={createRoomSelected}>", 0, j)
     t = (t[:k] + """              <NavItem variant="Background" radii="400">
-                <NavButton onClick={() => navigate(getDirectCreatePath())}>
+                <NavButton onClick={() => window.dispatchEvent(new CustomEvent('saturn-open', { detail: 'newchat' }))}>
                   <NavItemContent>
                     <Box as="span" grow="Yes" alignItems="Center" gap="200">
                       <Avatar size="200" radii="400">
@@ -482,7 +482,7 @@ if j > 0:
                 </NavButton>
               </NavItem>
 """ + t[k:])
-    t = t.replace("  getHomeCreatePath,", "  getHomeCreatePath,\n  getDirectCreatePath,", 1)
+
 t = t.replace("    <PageNav>\n", "    <PageNav className=\"saturn-home-bg\">\n", 1)
 t = t.replace("        <PageNavContent scrollRef={scrollRef}>", "        <PageNavContent scrollRef={scrollRef} transparent>", 1)
 t = t.replace("        </PageNavContent>\n", "          <div className=\"saturn-home-art\" />\n        </PageNavContent>\n", 1)
