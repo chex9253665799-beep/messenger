@@ -6,10 +6,10 @@ Account	Аккаунт
 Activity	Активность
 Add Reaction	Добавить реакцию
 Add Space	Добавить пространство
-Add your own emoji and sticker pack to use in room.	Добавьте свой набор эмодзи и стикеров для этой комнаты.
+Add your own emoji and sticker pack to use in room.	Добавьте свой набор эмодзи и стикеров для этого чата.
 All	Все
 Allow Federation	Разрешить федерацию
-Anyone can send request to join this room.	Любой может отправить заявку на вход в комнату.
+Anyone can send request to join this room.	Любой может отправить заявку на вход в чат.
 Anyone can send request to join this space.	Любой может отправить заявку на вход в пространство.
 Ban	Забанить
 Banned	Забаненные
@@ -23,9 +23,9 @@ Modern	Современный
 Compact	Компактный
 Call	Звонок
 Calls	Звонки
-Change Room Access	Изменить доступ к комнате
+Change Room Access	Изменить доступ к чату
 Change Space Access	Изменить доступ к пространству
-Change how people can join the room.	Как люди могут войти в комнату.
+Change how people can join the room.	Как люди могут войти в чат.
 Change how people can join the space.	Как люди могут войти в пространство.
 Changes to history visibility will only apply to future messages. The visibility of existing history will have no effect.	Изменение видимости истории касается только новых сообщений.
 Choose between light and dark theme based on system preference.	Светлая или тёмная тема — как в системе.
@@ -36,8 +36,8 @@ Collapse	Свернуть
 Expand	Развернуть
 Connected	Подключено
 Disconnected	Отключено
-Convert direct message to room	Сделать из личного чата комнату
-Convert room to direct message	Сделать из комнаты личный чат
+Convert direct message to room	Сделать из личного чата группу
+Convert room to direct message	Сделать из группы личный чат
 Copied	Скопировано
 Copy	Копировать
 Copy access token to clipboard.	Скопировать токен доступа.
@@ -69,7 +69,7 @@ Enable device verification or export your encrypted data from settings to avoid 
 Exit Formatting	Выйти из форматирования
 Explore Community	Обзор сообщества
 Featured by Client	Рекомендуемые
-Founding members has all permissions and can only be changed during upgrade.	У основателей все права; изменить их можно только при обновлении комнаты.
+Founding members has all permissions and can only be changed during upgrade.	У основателей все права; изменить их можно только при обновлении чата.
 General	Общие
 Grid View	Сеткой
 Spotlight View	Крупно
@@ -98,7 +98,7 @@ Learn More	Подробнее
 Leave	Выйти
 Left	Вышедшие
 Legacy Username Color	Старые цвета имён
-List the room in the public directory to make it discoverable by others.	Показать комнату в общем каталоге, чтобы её могли найти.
+List the room in the public directory to make it discoverable by others.	Показать чат в общем каталоге, чтобы его могли найти.
 List the space in the public directory to make it discoverable by others.	Показать пространство в общем каталоге.
 Load password protected copy of encryption data from device to decrypt your messages.	Загрузить с устройства защищённую паролем копию ключей шифрования.
 Save password protected copy of encryption data on your device to decrypt messages later.	Сохранить на устройство защищённую паролем копию ключей шифрования.
@@ -106,33 +106,33 @@ Local Addresses	Локальные адреса
 Manage	Управление
 Manage Emojis & Stickers	Эмодзи и стикеры
 Manage and customize incremental power levels for users.	Настройка уровней прав для участников.
-Manage space rooms	Комнаты пространства
+Manage space rooms	Чаты пространства
 Manage your devices on OIDC dashboard.	Управление устройствами в кабинете аккаунта.
 Members	Участники
 Mention @room	Упомянуть всех (@room)
 Contains @room	Содержит @room
 Ping @room	Упоминание @room
 Messages	Сообщения
-Messages in this room are protected by end-to-end encryption.	Сообщения в этой комнате защищены сквозным шифрованием.
+Messages in this room are protected by end-to-end encryption.	Сообщения в этом чате защищены сквозным шифрованием.
 Moderation	Модерация
 Muted	Без звука
 New Chat Room	Новый чат
-New Voice Room	Новая голосовая комната
+New Voice Room	Новый голосовой чат
 New Power Level	Новый уровень прав
 Newest	Сначала новые
 Oldest	Сначала старые
 No Match Found	Ничего не найдено
 No Results found	Ничего не найдено
-No Rooms	Нет комнат
+No Rooms	Нет чатов
 Notification permission is blocked. Please allow notification permission from browser address bar.	Уведомления запрещены. Разрешите их в адресной строке браузера.
 Notifications	Уведомления
 Notifications are not supported by the system.	Система не поддерживает уведомления.
-Old Room	Старая комната
+Old Room	Старый чат
 Old Space	Старое пространство
 Once enabled, encryption cannot be disabled!	Включённое шифрование нельзя отключить!
 Open Chat	Открыть чат
 Toggle Chat	Чат
-Open New Room	Открыть новую комнату
+Open New Room	Открыть новый чат
 Open New Space	Открыть новое пространство
 Options	Параметры
 Ordered List	Нумерованный список
@@ -142,7 +142,7 @@ Other Settings	Другие настройки
 Pause	Пауза
 Play	Воспроизвести
 Permissions	Разрешения
-Pick emojis and stickers pack from rooms to use in all rooms.	Выберите наборы из комнат, чтобы использовать их везде.
+Pick emojis and stickers pack from rooms to use in all rooms.	Выберите наборы из чатов, чтобы использовать их везде.
 Pin Message	Закрепить
 Unpin Message	Открепить
 Pin Messages	Закреплять сообщения
@@ -151,7 +151,7 @@ Pin to Sidebar	Закрепить в боковой панели
 Unpin from Sidebar	Открепить от панели
 Play sound when new message arrive.	Звук при новом сообщении.
 Prevent receiving messages or invites from user by adding their userId.	Не получать сообщения и приглашения от пользователя — добавьте его ID.
-Private personalization data stored within room.	Личные данные, сохранённые в комнате.
+Private personalization data stored within room.	Личные данные, сохранённые в чате.
 Provide recovery key.	Введите ключ восстановления.
 Publish Address	Опубликовать адрес
 Publish to Directory	Опубликовать в каталоге
@@ -169,15 +169,15 @@ Report	Пожаловаться
 Result	Результат
 Results	Результаты
 Search Results	Результаты поиска
-Room Access	Доступ к комнате
-Room Avatar	Аватар комнаты
-Room Name	Название комнаты
-Room Overview	Обзор комнаты
-Room Topic	Тема комнаты
-Room Upgrade	Обновление комнаты
-Room details	О комнате
-Rooms	Комнаты
-Rooms (Encrypted)	Комнаты (зашифрованные)
+Room Access	Доступ к чату
+Room Avatar	Аватар чата
+Room Name	Название чата
+Room Overview	Обзор чата
+Room Topic	Тема чата
+Room Upgrade	Обновление чата
+Room details	О чате
+Rooms	Чаты
+Rooms (Encrypted)	Чаты (зашифрованные)
 Save	Сохранить
 Saving your recovery key information	Сохраняем ключ восстановления
 Search	Поиск
@@ -234,7 +234,7 @@ Twitter Emoji	Эмодзи в стиле Twitter
 Unblock User	Разблокировать
 Unverified Device	Неподтверждённое устройство
 Unverified Devices	Неподтверждённые устройства
-Upgrade Room	Обновить комнату
+Upgrade Room	Обновить чат
 Upgrade Space	Обновить пространство
 User Menu	Меню пользователя
 Users from other servers can join.	Могут войти пользователи других серверов.

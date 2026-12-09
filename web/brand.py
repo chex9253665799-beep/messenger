@@ -346,6 +346,19 @@ sub("src/app/pages/client/home/useHomeRooms.ts",
     "export const useHomeRooms = () => {",
     "// Сатурн: личные чаты показываем вместе с группами, как в привычных мессенджерах\nconst NO_DIRECTS = new Set<string>();\nexport const useHomeRooms = () => {")
 sub("src/app/pages/client/SidebarNav.tsx", "    <Sidebar>", "    <Sidebar className=\"saturn-sidebar\">")
+# ===== Голосовые и кружки как в привычных мессенджерах =====
+shutil.copy(WEB / "src/SaturnMedia.tsx", src / "src/app/components/message/SaturnMedia.tsx")
+sub("src/app/features/room/hooks/useSendMessage.ts", "const useSendLocalMessage = () => {", "export const useSendLocalMessage = () => {")
+mtr = "src/app/components/message/MsgTypeRenderers.tsx"
+t = (src / mtr).read_text(encoding="utf-8")
+k = t.find("\nimport ")
+t = t[:k] + "\nimport { CircleVideo, VoiceMessage, isVoiceContent } from './SaturnMedia';" + t[k:]
+t = t.replace("export function MAudio({ content, outlined }: MAudioProps) {\n",
+              "export function MAudio({ content, outlined }: MAudioProps) {\n  if (isVoiceContent(content as any)) return <VoiceMessage content={content as any} />;\n", 1)
+if "VoiceMessage content" not in t:
+    problems.append("MsgTypeRenderers: голосовые не подключены")
+(src / mtr).write_text(t, encoding="utf-8")
+
 # ===== Экран чата: обои, плашка о шифровании, тема и экспорт, поле ввода =====
 shutil.copy(WEB / "src/ChatTheme.tsx", src / "src/app/features/room/ChatTheme.tsx")
 rv = "src/app/features/room/RoomView.tsx"
@@ -398,19 +411,8 @@ sub("src/app/components/message/content/VideoContent.tsx",
     "<Box className={classNames(css.RelativeBase, className, body.startsWith('Кружок') && 'saturn-circle')} {...props} ref={ref}>")
 sub_once("src/app/components/message/MsgTypeRenderers.tsx",
     "  return (\n    <Attachment outlined={outlined}>\n      <AttachmentHeader>\n        <FileHeader\n          body={filename}\n          mimeType={safeMimeType}",
-    "  if (filename.startsWith('Кружок')) {\n"
-    "    return (\n"
-    "      <div style={{ width: '240px', height: '240px', borderRadius: '50%', overflow: 'hidden', position: 'relative' }}>\n"
-    "        <VideoContent\n"
-    "          body={rContent.body(content) || 'Video'}\n"
-    "          info={videoInfo}\n"
-    "          mimeType={safeMimeType}\n"
-    "          url={mxcUrl}\n"
-    "          encInfo={rContent.file(content)}\n"
-    "          mediaAutoLoad={mediaAutoLoad}\n"
-    "        />\n"
-    "      </div>\n"
-    "    );\n"
+    "  if (filename.startsWith('Кружок') || (content as any)['ru.saturn.circle']) {\n"
+    "    return <CircleVideo content={content as any} />;\n"
     "  }\n\n"
     "  return (\n    <Attachment outlined={outlined}>\n      <AttachmentHeader>\n        <FileHeader\n          body={filename}\n          mimeType={safeMimeType}")
 idx = src / "index.html"

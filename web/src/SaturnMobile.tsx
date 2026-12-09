@@ -405,6 +405,45 @@ function StatusPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
+/* ---------- свои иконки вкладок ---------- */
+type TabIconProps = { on: boolean };
+const stroke = (on: boolean) => (on ? 'var(--saturn-accent, #7C4DFF)' : 'currentColor');
+function TabChats({ on }: TabIconProps) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.4c-.5.4-1.3 0-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill={on ? 'var(--saturn-accent, #7C4DFF)' : 'none'} fillOpacity={on ? 0.18 : 0} stroke={stroke(on)} strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M8 8.5h8M8 11.5h5" stroke={stroke(on)} strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+function TabCommunities({ on }: TabIconProps) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="8" r="3.2" stroke={stroke(on)} strokeWidth="1.8" fill={on ? 'var(--saturn-accent, #7C4DFF)' : 'none'} fillOpacity={on ? 0.18 : 0} />
+      <circle cx="5.5" cy="10" r="2.3" stroke={stroke(on)} strokeWidth="1.6" />
+      <circle cx="18.5" cy="10" r="2.3" stroke={stroke(on)} strokeWidth="1.6" />
+      <path d="M6.5 19.5c.4-3 2.7-5 5.5-5s5.1 2 5.5 5M1.8 17.5c.3-1.9 1.7-3.2 3.6-3.4M22.2 17.5c-.3-1.9-1.7-3.2-3.6-3.4" stroke={stroke(on)} strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+function TabStatus({ on }: TabIconProps) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="9" stroke={stroke(on)} strokeWidth="1.8" strokeDasharray="4.6 2.4" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="4.6" fill={stroke(on)} />
+      <ellipse cx="12" cy="12" rx="7.6" ry="2.2" transform="rotate(-25 12 12)" stroke={stroke(on)} strokeWidth="1.3" />
+    </svg>
+  );
+}
+function TabCalls({ on }: TabIconProps) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M6.6 3.5l2.3 2.6c.5.6.5 1.5 0 2.1L7.6 9.7c1.2 2.7 3.4 4.9 6.1 6.1l1.5-1.3c.6-.5 1.5-.5 2.1 0l2.6 2.3c.6.6.7 1.5.1 2.1l-1.2 1.4c-.8.9-2 1.2-3.1.8C9.6 19.4 4.6 14.4 2.9 8.3c-.4-1.1-.1-2.3.8-3.1l1.4-1.2c.6-.5 1.5-.5 2.1.1z" fill={on ? 'var(--saturn-accent, #7C4DFF)' : 'none'} fillOpacity={on ? 0.18 : 0} stroke={stroke(on)} strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M15 3.5a6 6 0 0 1 5.5 5.5M15 7a2.6 2.6 0 0 1 2 2" stroke={stroke(on)} strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /* ---------- главный экран: поиск, FAB, нижние вкладки ---------- */
 export function SaturnHomeExtras() {
   const navigate = useNavigate();
@@ -457,27 +496,31 @@ export function SaturnHomeExtras() {
 
       <nav className="saturn-tabs saturn-mobile-only">
         {[
-          { id: undefined, label: 'Чаты', icon: Icons.Message },
-          { id: 'status', label: 'Статус', icon: Icons.Photo },
-          { id: 'communities', label: 'Сообщества', icon: Icons.Space },
-          { id: 'calls', label: 'Звонки', icon: Icons.Phone },
-        ].map((t) => (
-          <button
-            type="button"
-            key={t.label}
-            className={panel === t.id ? 'active' : ''}
-            onClick={() => {
-              setFabMenu(false);
-              setPanel(t.id as PanelId | undefined);
-              if (!t.id) navigate(getHomePath());
-            }}
-          >
-            <span className="pill">
-              <Icon size="200" src={t.icon} filled={panel === t.id} />
-            </span>
-            <span>{t.label}</span>
-          </button>
-        ))}
+          { id: undefined, label: 'Чаты', icon: TabChats },
+          { id: 'communities', label: 'Сообщества', icon: TabCommunities },
+          { id: 'status', label: 'Статус', icon: TabStatus },
+          { id: 'calls', label: 'Звонки', icon: TabCalls },
+        ].map((t) => {
+          const on = panel === t.id;
+          const TabIcon = t.icon;
+          return (
+            <button
+              type="button"
+              key={t.label}
+              className={on ? 'active' : ''}
+              onClick={() => {
+                setFabMenu(false);
+                setPanel(t.id as PanelId | undefined);
+                if (!t.id) navigate(getHomePath());
+              }}
+            >
+              <span className="pill">
+                <TabIcon on={on} />
+              </span>
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
       </nav>
 
       {panel === 'status' && <StatusPanel onClose={() => setPanel(undefined)} />}

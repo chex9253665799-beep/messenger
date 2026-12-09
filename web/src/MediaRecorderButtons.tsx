@@ -6,6 +6,12 @@ SPDX-License-Identifier: AGPL-3.0-only
 */
 import React, { useEffect, useRef, useState } from 'react';
 import { Box, Icon, IconButton, Icons, Text } from 'folds';
+import { useClient } from '../../hooks/useClient';
+import { useRoom } from '../../hooks/useRoom';
+import { useSendLocalMessage } from './hooks/useSendMessage';
+import { LocalMessage } from '../../../client/room/local-event';
+import { MessageEvent } from '../../../types/matrix/room';
+import { encryptFile } from '../../utils/matrix';
 
 type Mode = 'voice' | 'video';
 
@@ -28,7 +34,69 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '
 
 const MAX_SECONDS: Record<Mode, number> = { voice: 600, video: 60 };
 
-export function MediaRecorderButtons({ onFile }: { onFile: (file: File) => void }) {
+export function MediaRecorderButtons({ onFile }: { onFile?: (file: File) => void }) {
+  const ct = useClient();
+  const roomId = useRoom();
+  const sendLocalMessage = useSendLocalMessage();
+  const [sending, setSending] = useState(false);
+  const startedAt = useRef(0);
+  const waveRef = useRef<number[]>([]);
+  const audioCtxRef = useRef<AudioContext>();
+
+  // отправка сразу после записи — как в привычных мессенджерах
+  const sendNow = async (blob: Blob, name: string, m: Mode, durationMs: number, waveform: number[]) => {
+    setSending(true);
+    try {
+      const encrypted = !!(ct as any).encryptedRooms?.read?.has?.(roomId);
+      let body: Blob = blob;
+      let encInfo: any;
+      if (encrypted) {
+        const r = await encryptFile(new File([blob], name, { type: blob.type }));
+        body = r.file;
+        encInfo = r.encInfo;
+      }
+      const up = await fetch(
+        `${ct.session.baseUrl}/_matrix/media/v3/upload?filename=${encodeURIComponent(name)}`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${ct.session.accessToken}`,
+            'Content-Type': encrypted ? 'application/octet-stream' : blob.type,
+          },
+          body,
+        }
+      );
+      if (!up.ok) throw new Error('upload');
+      const mxc = (await up.json()).content_uri;
+      const info = { mimetype: blob.type, size: blob.size, duration: durationMs };
+      const content: Record<string, any> =
+        m === 'voice'
+          ? {
+              msgtype: 'm.audio',
+              body: 'Голосовое сообщение',
+              filename: name,
+              info,
+              'org.matrix.msc3245.voice': {},
+              'org.matrix.msc1767.audio': { duration: durationMs, waveform },
+            }
+          : {
+              msgtype: 'm.video',
+              body: 'Кружок',
+              filename: name,
+              info: { ...info, w: 480, h: 480 },
+              'ru.saturn.circle': true,
+            };
+      if (encInfo) content.file = { ...encInfo, url: mxc };
+      else content.url = mxc;
+      sendLocalMessage(new LocalMessage(roomId, MessageEvent.RoomMessage, content as never));
+    } catch {
+      setError('Не удалось отправить. Проверьте связь.');
+      if (onFile) onFile(new File([blob], name, { type: blob.type }));
+    } finally {
+      setSending(false);
+    }
+  };
+
   const [mode, setMode] = useState<Mode | undefined>();
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState<string>();
@@ -78,6 +146,30 @@ export function MediaRecorderButtons({ onFile }: { onFile: (file: File) => void 
             }
       );
       streamRef.current = stream;
+      startedAt.current = Date.now();
+      waveRef.current = [];
+      if (m === 'voice') {
+        try {
+          const AC = window.AudioContext || (window as any).webkitAudioContext;
+          const ac: AudioContext = new AC();
+          audioCtxRef.current = ac;
+          const an = ac.createAnalyser();
+          an.fftSize = 512;
+          ac.createMediaStreamSource(stream).connect(an);
+          const buf = new Uint8Array(an.fftSize);
+          const sample = () => {
+            if (!audioCtxRef.current) return;
+            an.getByteTimeDomainData(buf);
+            let sum = 0;
+            for (let i = 0; i < buf.length; i += 1) sum += ((buf[i] - 128) / 128) ** 2;
+            waveRef.current.push(Math.min(1024, Math.round(Math.sqrt(sum / buf.length) * 4096)));
+            window.setTimeout(sample, 100);
+          };
+          sample();
+        } catch {
+          /* без волны */
+        }
+      }
       const mime = pickMime(m);
       let recStream: MediaStream = stream;
       if (m === 'video') {
@@ -118,7 +210,11 @@ export function MediaRecorderButtons({ onFile }: { onFile: (file: File) => void 
         const stamp = new Date().toLocaleString('ru-RU').replace(/[:/., ]+/g, '-');
         const name = `${m === 'voice' ? 'Голосовое' : 'Кружок'}-${stamp}.${extFor(type)}`;
         recStream.getTracks().forEach((t) => t.stop());
-        if (!cancelRef.current && blob.size > 0) onFile(new File([blob], name, { type }));
+        const durationMs = Date.now() - startedAt.current;
+        const wave = waveRef.current.slice();
+        audioCtxRef.current?.close().catch(() => undefined);
+        audioCtxRef.current = undefined;
+        if (!cancelRef.current && blob.size > 0) sendNow(blob, name, m, durationMs, wave);
         cleanup();
       };
       recRef.current = rec;
@@ -193,6 +289,11 @@ export function MediaRecorderButtons({ onFile }: { onFile: (file: File) => void 
 
   return (
     <>
+      {sending && (
+        <Text size="T200" style={{ opacity: 0.7 }}>
+          Отправка…
+        </Text>
+      )}
       {error && (
         <Text size="T200" style={{ color: '#e53935' }}>
           {error}

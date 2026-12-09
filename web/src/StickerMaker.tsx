@@ -53,7 +53,73 @@ const translit = (s: string) => {
     .slice(0, 24);
 };
 
+function Thumb({ mxc, baseUrl, accessToken }: { mxc: string; baseUrl: string; accessToken: string }) {
+  const [src, setSrc] = useState<string>();
+  useEffect(() => {
+    let u: string | undefined;
+    const m = mxc.match(/^mxc:\/\/([^/]+)\/(.+)$/);
+    if (!m) return undefined;
+    fetch(`${baseUrl}/_matrix/client/v1/media/download/${m[1]}/${m[2]}`, { headers: { Authorization: `Bearer ${accessToken}` } })
+      .then((r) => r.blob())
+      .then((b) => {
+        u = URL.createObjectURL(b);
+        setSrc(u);
+      })
+      .catch(() => undefined);
+    return () => {
+      if (u) URL.revokeObjectURL(u);
+    };
+  }, [mxc, baseUrl, accessToken]);
+  return src ? <img alt="" src={src} style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'contain' }} /> : <div style={{ aspectRatio: '1 / 1', background: '#f1ecfc', borderRadius: 10 }} />;
+}
+
+function MyStickers({ baseUrl, accessToken, userId }: { baseUrl: string; accessToken: string; userId: string }) {
+  const path = `${baseUrl}/_matrix/client/v3/user/${encodeURIComponent(userId)}/account_data/im.ponies.user_emotes`;
+  const auth = { Authorization: `Bearer ${accessToken}` };
+  const [pack, setPack] = useState<any>();
+  const [err, setErr] = useState<string>();
+  useEffect(() => {
+    fetch(path, { headers: auth })
+      .then((r) => (r.ok ? r.json() : {}))
+      .then(setPack)
+      .catch(() => setErr('Не удалось загрузить'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const remove = async (code: string) => {
+    if (!window.confirm('Удалить этот стикер из «Мои стикеры»?')) return;
+    const next = { ...pack, images: { ...(pack?.images ?? {}) } };
+    delete next.images[code];
+    const r = await fetch(path, { method: 'PUT', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify(next) });
+    if (r.ok) setPack(next);
+    else setErr('Не удалось удалить');
+  };
+  const items = Object.entries((pack?.images ?? {}) as Record<string, any>);
+  return (
+    <div>
+      {err && <div style={{ color: '#e53935' }}>{err}</div>}
+      {pack && items.length === 0 && <div style={{ color: '#6b6f8a' }}>Своих стикеров пока нет</div>}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(90px,1fr))', gap: 10 }}>
+        {items.map(([code, img]) => (
+          <div key={code} style={{ position: 'relative', border: '1px solid #eee', borderRadius: 12, padding: 4 }}>
+            <Thumb mxc={img.url} baseUrl={baseUrl} accessToken={accessToken} />
+            <div style={{ fontSize: 11, textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{img.body}</div>
+            <button
+              type="button"
+              onClick={() => remove(code)}
+              aria-label="Удалить стикер"
+              style={{ position: 'absolute', top: -8, right: -8, width: 28, height: 28, borderRadius: '50%', border: 'none', background: '#e53935', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+            >
+              ✕
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: Props) {
+  const [view, setView] = useState<'make' | 'mine'>('make');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [img, setImg] = useState<HTMLImageElement>();
@@ -234,7 +300,25 @@ export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: 
           fontFamily: 'inherit',
         }}
       >
-        <div style={{ fontSize: 19, fontWeight: 700 }}>Сделать стикер</div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          {(['make', 'mine'] as const).map((v) => (
+            <button
+              type="button"
+              key={v}
+              onClick={() => setView(v)}
+              style={{ ...chip(view === v), flex: 1, fontWeight: 700, padding: '8px 12px' }}
+            >
+              {v === 'make' ? 'Сделать стикер' : 'Мои стикеры'}
+            </button>
+          ))}
+        </div>
+        {view === 'mine' && <MyStickers baseUrl={baseUrl} accessToken={accessToken} userId={userId} />}
+        {view === 'mine' && (
+          <button type="button" style={btn()} onClick={onClose}>
+            Закрыть
+          </button>
+        )}
+        <div style={{ display: view === 'make' ? 'contents' : 'none' }}>
         <canvas
           ref={canvasRef}
           width={SIZE}
@@ -322,6 +406,7 @@ export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: 
         </div>
         <div style={{ fontSize: 12, color: '#8a80b0' }}>
           Двигайте фото пальцем или мышкой. Стикер сохранится в «Мои стикеры» и отправится в чат.
+        </div>
         </div>
       </div>
     </div>

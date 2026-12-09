@@ -80,21 +80,21 @@ Private	Закрытый
 Only people with invite can join.	Войти можно только по приглашению.
 Public	Открытый
 Anyone with the address can join.	Войти может любой, кто знает адрес.
-Pick an unique address to make it discoverable.	Придумайте уникальный адрес, чтобы комнату можно было найти.
+Pick an unique address to make it discoverable.	Придумайте уникальный адрес, чтобы чат можно было найти.
 This address is already taken. Please select a different one.	Этот адрес занят, выберите другой.
 Chat Room	Чат
 - Messages, photos, and videos.	— сообщения, фото и видео.
-Voice Room	Голосовая комната
+Voice Room	Голосовой чат
 - Live audio and video conversations.	— живые аудио- и видеоразговоры.
 Versions	Версии
 Version	Версия
 Send a message...	Сообщение…
 Emojis	Эмодзи
-Rooms	Комнаты
+Rooms	Чаты
 Mentions	Упоминания
 Recent	Недавние
 No Sticker Packs!	Нет наборов стикеров!
-Add stickers from user, room or space settings.	Добавьте стикеры в настройках профиля, комнаты или пространства.
+Add stickers from user, room or space settings.	Добавьте стикеры в настройках профиля, чата или пространства.
 React	Реакция
 Emoji	Эмодзи
 Decrypt message event to view.	Расшифруйте сообщение, чтобы прочитать.
@@ -124,8 +124,8 @@ Enter public address to join the community. Addresses looks like:	Введите
 Address	Адрес
 Invalid Address	Неверный адрес
 Open	Открыть
-Leave Room	Покинуть комнату
-Are you sure you want to leave this room?	Точно покинуть эту комнату?
+Leave Room	Покинуть чат
+Are you sure you want to leave this room?	Точно покинуть этот чат?
 Leave Space	Покинуть пространство
 Are you sure you want to leave this space?	Точно покинуть это пространство?
 This message has been deleted	Сообщение удалено
@@ -147,7 +147,7 @@ Space	Пространство
 View Error	Показать ошибку
 Join Error	Ошибка входа
 Invite Member	Пригласить участника
-Open Old Room	Открыть старую комнату
+Open Old Room	Открыть старый чат
 Copy All	Копировать всё
 Day	День
 Month	Месяц
@@ -202,9 +202,9 @@ Invited User	Приглашён
 Invited by:	Пригласил:
 Cancel Invite	Отменить приглашение
 Moderation	Модерация
-Invite to Room	Пригласить в комнату
-Kick from Room	Исключить из комнаты
-Ban from Room	Забанить в комнате
+Invite to Room	Пригласить в чат
+Kick from Room	Исключить из чата
+Ban from Room	Забанить в чате
 Message	Написать
 Add Existing	Добавить существующую
 Search	Поиск
@@ -223,12 +223,12 @@ No Members	Нет участников
 Filter	Фильтр
 Activity Types	Типы событий
 By Type	По типу
-removed the room name	удалил(а) название комнаты
-changed the room name from	изменил(а) название комнаты с
-set the room name to	назвал(а) комнату
-removed the room topic	удалил(а) тему комнаты
-changed the room topic from	изменил(а) тему комнаты с
-set the room topic to	установил(а) тему комнаты
+removed the room name	удалил(а) название чата
+changed the room name from	изменил(а) название чата с
+set the room name to	назвал(а) чат
+removed the room topic	удалил(а) тему чата
+changed the room topic from	изменил(а) тему чата с
+set the room topic to	установил(а) тему чата
 turned on end-to-end encryption	включил(а) сквозное шифрование
 changed their profile picture	сменил(а) аватар
 removed their profile picture	удалил(а) аватар
@@ -237,19 +237,19 @@ removed their display name	удалил(а) имя
 set their display name to	установил(а) имя
 changed their display name from	сменил(а) имя с
 accepted the invitation	принял(а) приглашение
-joined the room	вошёл(ла) в комнату
-asked to join the room	просится в комнату
+joined the room	вошёл(ла) в чат
+asked to join the room	просится в чат
 rejected the invitation	отклонил(а) приглашение
 withdrew their request to join	отозвал(а) заявку
-left the room	вышел(ла) из комнаты
-changed the room permissions	изменил(а) права в комнате
+left the room	вышел(ла) из чата
+changed the room permissions	изменил(а) права в чате
 Actions	Действия
 Events	События
-Room Avatar	Аватар комнаты
+Room Avatar	Аватар чата
 Add New	Добавить
 Options	Параметры
 Data	Данные
-Room ID	ID комнаты
+Room ID	ID чата
 Create	Создать
 Packs	Наборы
 No Packs	Нет наборов
@@ -264,7 +264,7 @@ Enable	Включить
 Enable Encryption	Включить шифрование
 Are you sure? Once enabled, encryption cannot be disabled!	Уверены? Включённое шифрование нельзя отключить!
 Enable E2E Encryption	Включить сквозное шифрование
-Room Encryption	Шифрование комнаты
+Room Encryption	Шифрование чата
 Message History Visibility	Видимость истории
 Avatar	Аватар
 Topic	Тема
@@ -292,12 +292,12 @@ Space Settings	Настройки пространства
 More Options	Ещё
 Unknown	Неизвестно
 Suggested	Рекомендуемые
-Open Room	Открыть комнату
-No Rooms	Нет комнат
-This space does not contains rooms yet.	В этом пространстве пока нет комнат.
+Open Room	Открыть чат
+No Rooms	Нет чатов
+This space does not contains rooms yet.	В этом пространстве пока нет чатов.
 Error	Ошибка
-Existing Room	Существующая комната
-Add Room	Добавить комнату
+Existing Room	Существующий чат
+Add Room	Добавить чат
 Existing Space	Существующее пространство
 Add Space	Добавить пространство
 No results found for	Ничего не найдено по запросу
@@ -306,7 +306,7 @@ Sort by	Сортировка
 Relevance	По релевантности
 No match found!	Ничего не найдено!
 Deselect All	Снять выделение
-Select Rooms	Выбрать комнаты
+Select Rooms	Выбрать чаты
 Global	Везде
 Search for keyword	Поиск по слову
 Chat	Чат
@@ -314,13 +314,13 @@ Commands	Команды
 Drag and drop files here or click for selection dialog	Перетащите файлы сюда или нажмите для выбора
 Type name...	Введите имя…
 Failed to send message.	Не удалось отправить сообщение.
-Open New Room	Открыть новую комнату
-Join New Room	Войти в новую комнату
-You do not have permission to post in this room	У вас нет прав писать в этой комнате
+Open New Room	Открыть новый чат
+Join New Room	Войти в новый чат
+You do not have permission to post in this room	У вас нет прав писать в этом чате
 Mark as Read	Прочитано
 Notifications	Уведомления
 Copy Link	Копировать ссылку
-Room Settings	Настройки комнаты
+Room Settings	Настройки чата
 Jump to Time	Перейти ко времени
 Start Call	Позвонить
 Voice	Голос
@@ -402,7 +402,7 @@ Initiate verification.	Начните проверку.
 Appearance	Оформление
 Formatting	Форматирование
 Date & Time	Дата и время
-Room List	Список комнат
+Room List	Список чатов
 Editor	Редактор
 Messages	Сообщения
 Light Theme:	Светлая тема:
@@ -413,7 +413,7 @@ Monochrome Mode	Монохромный режим
 Page Zoom	Масштаб
 Date Format	Формат даты
 24-Hour Time Format	24-часовой формат
-Room Avatars	Аватары комнат
+Room Avatars	Аватары чатов
 Sort by Activity	Сортировать по активности
 ENTER for Newline	Enter — новая строка
 Markdown Formatting	Разметка Markdown
@@ -423,7 +423,7 @@ Align Own Messages Right	Свои сообщения справа
 Message Spacing	Отступы между сообщениями
 Disable Media Auto Load	Не загружать медиа автоматически
 Url Preview	Превью ссылок
-Url Preview in Encrypted Room	Превью ссылок в зашифрованных комнатах
+Url Preview in Encrypted Room	Превью ссылок в зашифрованных чатах
 Show Hidden Events	Показывать скрытые события
 All Messages	Все сообщения
 1-to-1 Chats	Личные чаты
@@ -475,10 +475,10 @@ Featured	Рекомендуемое
 Servers	Серверы
 Previous Page	Предыдущая
 Next Page	Следующая
-Create Room	Создать комнату
+Create Room	Создать чат
 Home	Главная
-You do not have any rooms yet.	У вас пока нет комнат.
-Explore Community Rooms	Обзор комнат
+You do not have any rooms yet.	У вас пока нет чатов.
+Explore Community Rooms	Обзор чатов
 Message Search	Поиск по сообщениям
 Invites	Приглашения
 Inbox	Входящие
