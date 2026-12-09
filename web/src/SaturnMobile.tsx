@@ -480,7 +480,12 @@ export function SaturnRail({ bottom }: { bottom?: React.ReactNode }) {
       </div>
       <div className="saturn-rail-bottom">
         <button type="button" title="Оформление" aria-label="Оформление" onClick={() => saturnOpen('appearance')}>
-          <span style={{ fontSize: 20, lineHeight: 1 }}>🎨</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+            <circle cx="7.5" cy="11" r="1.3" fill="currentColor" />
+            <circle cx="10" cy="7.3" r="1.3" fill="currentColor" />
+            <circle cx="14.5" cy="7.3" r="1.3" fill="currentColor" />
+          </svg>
         </button>
         <button type="button" title="Настройки" aria-label="Настройки" onClick={() => saturnOpen('settings')}>
           <Icon src={Icons.Setting} />
