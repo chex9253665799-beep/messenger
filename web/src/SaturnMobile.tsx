@@ -26,6 +26,11 @@ import { Settings, SettingsPages } from '../../../features/settings';
 import { Modal500 } from '../../../components/Modal500';
 import { searchModalAtom } from '../../../state/searchModal';
 import { AppearancePanel } from '../../../features/room/ChatTheme';
+import { postJoin } from 'neurone/lib/api/matrix/client/v3/rooms';
+import { parseMatrixResp } from 'neurone/lib/matrix-request';
+import { useInviteRooms } from '../../../hooks/storage/useInviteRooms';
+import { addRoomIdToMDirect } from '../../../utils/matrix';
+import { deleteInviteRooms } from '../../../../client/syncWriter/utils';
 
 const PURPLE = 'var(--saturn-accent, #7C4DFF)';
 type PanelId = 'status' | 'communities' | 'calls';
@@ -496,6 +501,29 @@ export function SaturnRail({ bottom }: { bottom?: React.ReactNode }) {
   );
 }
 
+/* ---------- как в WhatsApp: если тебя добавили в чат или группу — он сразу появляется в списке ---------- */
+const triedInvites = new Set<string>();
+function AutoJoinInvites() {
+  const ct = useClient();
+  const invites = useInviteRooms().value;
+  useEffect(() => {
+    (invites ?? []).forEach(async (inv) => {
+      if (triedInvites.has(inv.roomId)) return;
+      triedInvites.add(inv.roomId);
+      try {
+        const resp = await ct.requestAuthJSON(postJoin({ pathParams: { roomId: inv.roomId }, body: {} }));
+        const [err] = await parseMatrixResp(resp);
+        if (err) return;
+        deleteInviteRooms(ct, [inv.roomId]);
+        if (inv.isDirect && inv.senderId) await addRoomIdToMDirect(ct, inv.roomId, inv.senderId);
+      } catch {
+        /* попробуем при следующем запуске */
+      }
+    });
+  }, [ct, invites]);
+  return null;
+}
+
 /* ---------- главный экран: поиск, FAB, нижние вкладки ---------- */
 export function SaturnHomeExtras() {
   const navigate = useNavigate();
@@ -523,6 +551,7 @@ export function SaturnHomeExtras() {
 
   return (
     <>
+      <AutoJoinInvites />
       <div style={{ padding: '4px 12px 8px' }}>
         <button type="button" className="saturn-search" onClick={() => setSearch(true)}>
           <Icon size="100" src={Icons.Search} />
