@@ -259,6 +259,30 @@ if anchor in t:
 else:
     problems.append("Home.tsx: не найдено место для ИИ и YouTube")
 
+# «Удалить у себя» / «Удалить у всех» в меню сообщения
+shutil.copy(WEB / "src/HiddenEvents.tsx", src / "src/app/features/room/HiddenEvents.tsx")
+msg = "src/app/features/room/message/Message.tsx"
+t = (src / msg).read_text(encoding="utf-8")
+t = t.replace("import { useClient } from '../../../hooks/useClient';",
+              "import { useClient } from '../../../hooks/useClient';\nimport { MessageHideItem } from '../HiddenEvents';", 1)
+t = t.replace("{!redacted && canDelete && (\n",
+              "<MessageHideItem eventId={event.event_id} onClose={closeMenu} />\n{!redacted && canDelete && (\n")
+# пункт «Удалить» и заголовок окна → «Удалить у всех»
+i = t.find("export const MessageDeleteItem")
+j = t.find("export const MessageReportItem", i)
+if i >= 0 and j > i:
+    part = t[i:j].replace(">Удалить сообщение<", ">Удалить у всех<").replace("          Удалить\n", "          Удалить у всех\n")
+    t = t[:i] + part + t[j:]
+if "MessageHideItem eventId" not in t or "MessageHideItem } from" not in t:
+    problems.append("Message.tsx: не удалось добавить «Удалить у себя»")
+(src / msg).write_text(t, encoding="utf-8")
+rt = "src/app/features/room/RoomTimeline.tsx"
+sub(rt, "import { useClient } from '../../hooks/useClient';",
+        "import { useClient } from '../../hooks/useClient';\nimport { isHiddenEvent, useHiddenEvents } from './HiddenEvents';")
+sub(rt, "  const ct = useClient();\n", "  const ct = useClient();\n  useHiddenEvents();\n")
+sub(rt, "  const renderMatrixEvent = (event: MessageEventWithoutRoomId, item: number, collapse: boolean) => {\n",
+        "  const renderMatrixEvent = (event: MessageEventWithoutRoomId, item: number, collapse: boolean) => {\n    if (isHiddenEvent(event.event_id)) return null;\n")
+
 # «Очистить историю» в меню чата
 shutil.copy(WEB / "src/ClearHistory.tsx", src / "src/app/features/room/ClearHistory.tsx")
 rvh = "src/app/features/room/RoomViewHeader.tsx"
