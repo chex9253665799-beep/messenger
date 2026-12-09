@@ -632,6 +632,13 @@ for f in (WEB / "icons").glob("apple-touch-icon-*.png"):
     shutil.copy(f, src / "public/res/apple" / f.name)
 shutil.copy(WEB / "icons/favicon.ico", src / "public/favicon.ico")
 shutil.copy(WEB / "icon.svg", src / "public/res/svg/cinny.svg")
+# значок вкладки при непрочитанных: тот же Сатурн с точкой, а не чужой чёрный значок
+_svg = (WEB / "icon.svg").read_text(encoding="utf-8")
+_end = _svg.rindex("</svg>")
+for _name, _col in (("cinny-unread.svg", "#ffffff"), ("cinny-highlight.svg", "#ff3b30")):
+    (src / "public/res/svg" / _name).write_text(
+        _svg[:_end] + f'<circle cx="420" cy="92" r="88" fill="{_col}" stroke="#7C4DFF" stroke-width="24"/>' + _svg[_end:],
+        encoding="utf-8")
 
 # 5. Свои звуки
 for f in (WEB / "sound").glob("*.ogg"):
