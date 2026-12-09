@@ -254,7 +254,7 @@ sub(hp, "import { useHomeRooms } from './useHomeRooms';",
 t = (src / hp).read_text(encoding="utf-8")
 anchor = "              <NavItem variant=\"Background\" radii=\"400\" aria-selected={searchSelected}>"
 if anchor in t:
-    t = t.replace(anchor, "              <SaturnAppsNav />\n" + anchor, 1)
+    t = t.replace(anchor, "              <SaturnAppsNav />\n" + anchor, 1) if False else t
     (src / hp).write_text(t, encoding="utf-8")
 else:
     problems.append("Home.tsx: не найдено место для ИИ и YouTube")
@@ -390,8 +390,41 @@ sub(ri, '<IconButton onClick={submit} variant="SurfaceVariant" size="300" radii=
         '<IconButton onClick={submit} variant="Primary" fill="Solid" size="400" radii="Pill" className="saturn-send" aria-label="Отправить">')
 
 css = (WEB / "src/saturn.css").read_text(encoding="utf-8")
+import urllib.parse as _up
+_ic = (WEB / "icon.svg").read_text(encoding="utf-8")
+_inner = _ic[_ic.index(">") + 1:_ic.rindex("</svg>")]
+_wm = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><g opacity='0.13'>" + _inner.replace('"', "'") + "</g></svg>"
+css += (".saturn-home-bg{background:linear-gradient(180deg,#ffffff 0%,#f6f2ff 60%,#efe8ff 100%)!important}"
+        ".saturn-home-bg header{background:transparent!important}"
+        ".saturn-home-art{flex:1;min-height:260px;margin:12px 0 90px;background:url(\"data:image/svg+xml," + _up.quote(_wm) + "\") center/220px no-repeat}")
 idx2 = src / "index.html"
 idx2.write_text(idx2.read_text(encoding="utf-8").replace("</head>", "<style>" + css + "</style>\n</head>", 1), encoding="utf-8")
+
+# ===== Главный экран: без «Войти по адресу», «Новая группа», светлый фон с Сатурном =====
+t = (src / hm).read_text(encoding="utf-8")
+a = t.find("              <UseStateProvider initial={false}>", t.find("<PageNav"))
+b = t.find("              </UseStateProvider>", a)
+if a > 0 and b > a and "Войти по адресу" in t[a:b]:
+    t = t[:a] + t[b + len("              </UseStateProvider>\n"):]
+else:
+    problems.append("Home: не удалось убрать «Войти по адресу»")
+i = t.find("<PageNav")
+j = t.find("                          Создать чат", i)
+if j > 0:
+    t = t[:j] + "                          Новая группа" + t[j + len("                          Создать чат"):]
+t = t.replace("    <PageNav>\n", "    <PageNav className=\"saturn-home-bg\">\n", 1)
+t = t.replace("        <PageNavContent scrollRef={scrollRef}>", "        <PageNavContent scrollRef={scrollRef} transparent>", 1)
+t = t.replace("        </PageNavContent>\n", "          <div className=\"saturn-home-art\" />\n        </PageNavContent>\n", 1)
+t = t.replace("style={{ color: '#7C4DFF', fontWeight: 800 }}", "style={{ color: 'var(--saturn-accent, #7C4DFF)', fontWeight: 800 }}")
+(src / hm).write_text(t, encoding="utf-8")
+pg = "src/app/components/page/Page.tsx"
+sub(pg, "export function PageNav({ size, children }: ClientDrawerLayoutProps & css.PageNavVariants) {",
+        "export function PageNav({ size, children, className }: ClientDrawerLayoutProps & css.PageNavVariants & { className?: string }) {")
+sub(pg, "      className={css.PageNav({ size })}", "      className={classNames(css.PageNav({ size }), className)}")
+sub(pg, "  scrollRef,\n  children,\n}: {\n  children: ReactNode;",
+        "  scrollRef,\n  children,\n  transparent,\n}: {\n  transparent?: boolean;\n  children: ReactNode;")
+sub(pg, "        hideTrack\n        visibility=\"Hover\"\n      >",
+        "        hideTrack\n        visibility=\"Hover\"\n        style={transparent ? { background: 'transparent' } : undefined}\n      >")
 
 # «Очистить историю» в меню чата
 shutil.copy(WEB / "src/ClearHistory.tsx", src / "src/app/features/room/ClearHistory.tsx")

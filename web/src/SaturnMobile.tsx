@@ -58,8 +58,6 @@ export function SaturnMenuItems({ requestClose }: { requestClose: () => void }) 
       {item('Новая группа', Icons.HashPlus, () => openCreateRoom())}
       {item('Связанные устройства', Icons.Monitor, () => saturnOpen('devices'))}
       {item('Уведомления', Icons.Bell, () => navigate(getInboxPath()))}
-      {item('ИИ-помощник', Icons.Bulb, () => saturnOpen('ai'))}
-      {item('YouTube', Icons.Play, () => saturnOpen('yt'))}
       {item('Оформление', Icons.Photo, () => saturnOpen('appearance'))}
       {item('Настройки', Icons.Setting, () => saturnOpen('settings'))}
     </>
@@ -533,7 +531,6 @@ export function SaturnHomeExtras() {
         </Modal500>
       )}
       {appearance && <AppearancePanel onClose={() => setAppearance(false)} />}
-      <Box style={{ height: 70 }} className="saturn-mobile-only" />
     </>
   );
 }

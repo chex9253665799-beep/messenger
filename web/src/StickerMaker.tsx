@@ -24,74 +24,94 @@ const FX: { id: Fx; name: string }[] = [
   { id: 'bw', name: 'Ч/Б' },
 ];
 
-/* мультяшная обработка прямо на устройстве: упрощение цветов + контуры */
-function applyFx(g: CanvasRenderingContext2D, fx: Fx) {
-  if (fx === 'normal') return;
-  const img = g.getImageData(0, 0, SIZE, SIZE);
-  const d = img.data;
-  const n = SIZE * SIZE;
-  const lum = new Float32Array(n);
-  for (let i = 0; i < n; i += 1) lum[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
-  // размытие яркости 3×3, чтобы контуры были чище
-  const bl = new Float32Array(n);
-  for (let y = 1; y < SIZE - 1; y += 1)
-    for (let x = 1; x < SIZE - 1; x += 1) {
-      let s = 0;
-      for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) s += lum[(y + dy) * SIZE + x + dx];
-      bl[y * SIZE + x] = s / 9;
+/* мультяшная обработка прямо на устройстве: сглаживание Кувахары + ступени яркости + чистые контуры */
+// eslint-disable-next-line
+// Ядро обработки: работает с RGBA-массивом size×size (как ImageData)
+function kuwahara(d: Uint8ClampedArray, S: number, r: number): Uint8ClampedArray {
+  const n = S * S, out = new Uint8ClampedArray(d.length);
+  // суммарные таблицы для быстрых средних и дисперсий
+  const W = S + 1;
+  const sr = new Float64Array(W * W), sg = new Float64Array(W * W), sb = new Float64Array(W * W), sl = new Float64Array(W * W), sl2 = new Float64Array(W * W);
+  for (let y = 0; y < S; y++) {
+    let ar = 0, ag = 0, ab = 0, al = 0, al2 = 0;
+    for (let x = 0; x < S; x++) {
+      const o = (y * S + x) * 4;
+      const l = 0.299 * d[o] + 0.587 * d[o + 1] + 0.114 * d[o + 2];
+      ar += d[o]; ag += d[o + 1]; ab += d[o + 2]; al += l; al2 += l * l;
+      const k = (y + 1) * W + x + 1, u = y * W + x + 1;
+      sr[k] = sr[u] + ar; sg[k] = sg[u] + ag; sb[k] = sb[u] + ab; sl[k] = sl[u] + al; sl2[k] = sl2[u] + al2;
     }
-  const levels = fx === 'comic' ? 4 : fx === 'pop' ? 3 : 6;
-  const step = 255 / (levels - 1);
-  const sat = fx === 'pop' ? 1.8 : fx === 'cartoon' ? 1.35 : 1.15;
-  const thr = fx === 'comic' ? 38 : fx === 'cartoon' ? 52 : 60;
-  for (let y = 1; y < SIZE - 1; y += 1)
-    for (let x = 1; x < SIZE - 1; x += 1) {
-      const i = y * SIZE + x;
-      const o = i * 4;
-      if (d[o + 3] < 10) continue;
-      let r = d[o];
-      let gg = d[o + 1];
-      let b = d[o + 2];
-      if (fx === 'bw') {
-        const v = Math.min(255, Math.max(0, (lum[i] - 128) * 1.35 + 128));
-        r = v;
-        gg = v;
-        b = v;
-      } else {
-        const m = (r + gg + b) / 3;
-        r = m + (r - m) * sat;
-        gg = m + (gg - m) * sat;
-        b = m + (b - m) * sat;
-      }
-      r = Math.round(Math.min(255, Math.max(0, r)) / step) * step;
-      gg = Math.round(Math.min(255, Math.max(0, gg)) / step) * step;
-      b = Math.round(Math.min(255, Math.max(0, b)) / step) * step;
-      const gx = -bl[i - SIZE - 1] - 2 * bl[i - 1] - bl[i + SIZE - 1] + bl[i - SIZE + 1] + 2 * bl[i + 1] + bl[i + SIZE + 1];
-      const gy = -bl[i - SIZE - 1] - 2 * bl[i - SIZE] - bl[i - SIZE + 1] + bl[i + SIZE - 1] + 2 * bl[i + SIZE] + bl[i + SIZE + 1];
-      if (Math.sqrt(gx * gx + gy * gy) > thr) {
-        r = 27;
-        gg = 22;
-        b = 54;
-      }
-      d[o] = r;
-      d[o + 1] = gg;
-      d[o + 2] = b;
-    }
-  if (fx === 'pop') {
-    // точки как в комиксах
-    for (let y = 0; y < SIZE; y += 6)
-      for (let x = (y / 6) % 2 ? 3 : 0; x < SIZE; x += 6) {
-        const o = (y * SIZE + x) * 4;
-        if (d[o + 3] > 10 && lum[y * SIZE + x] < 140) {
-          d[o] *= 0.6;
-          d[o + 1] *= 0.6;
-          d[o + 2] *= 0.6;
-        }
-      }
   }
-  g.putImageData(img, 0, 0);
+  const box = (T: Float64Array, x0: number, y0: number, x1: number, y1: number) => T[(y1 + 1) * W + x1 + 1] - T[y0 * W + x1 + 1] - T[(y1 + 1) * W + x0] + T[y0 * W + x0];
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const o = (y * S + x) * 4;
+    out[o + 3] = d[o + 3];
+    if (d[o + 3] < 10) continue;
+    let best = Infinity, R = 0, G = 0, B = 0;
+    const q = [[x - r, y - r, x, y], [x, y - r, x + r, y], [x - r, y, x, y + r], [x, y, x + r, y + r]];
+    for (const [a, b, c, e] of q as number[][]) {
+      const x0 = Math.max(0, a), y0 = Math.max(0, b), x1 = Math.min(S - 1, c), y1 = Math.min(S - 1, e);
+      const cnt = (x1 - x0 + 1) * (y1 - y0 + 1);
+      const m = box(sl, x0, y0, x1, y1) / cnt, v = box(sl2, x0, y0, x1, y1) / cnt - m * m;
+      if (v < best) { best = v; R = box(sr, x0, y0, x1, y1) / cnt; G = box(sg, x0, y0, x1, y1) / cnt; B = box(sb, x0, y0, x1, y1) / cnt; }
+    }
+    out[o] = R; out[o + 1] = G; out[o + 2] = B;
+  }
+  return out;
 }
-const PURPLE = 'var(--saturn-accent, #7C4DFF)';
+function processFx(d: Uint8ClampedArray, S: number, fx: Fx): Uint8ClampedArray {
+  if (fx === 'normal') return d;
+  const radius = fx === 'bw' ? 3 : fx === 'pop' ? 4 : 5;
+  let k = kuwahara(d, S, radius);
+  if (fx !== 'pop') k = kuwahara(k, S, 2);
+  const n = S * S;
+  const lum = new Float32Array(n), alpha = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const o = i * 4; lum[i] = 0.299 * k[o] + 0.587 * k[o + 1] + 0.114 * k[o + 2]; alpha[i] = k[o + 3]; }
+  // цвета: насыщенность + ступени яркости (а не каждого канала — так нет «грязи»)
+  const sat = fx === 'pop' ? 1.9 : fx === 'comic' ? 1.4 : 1.3;
+  const steps = fx === 'comic' ? 4 : fx === 'pop' ? 3 : 6;
+  for (let i = 0; i < n; i++) {
+    const o = i * 4; if (alpha[i] < 10) continue;
+    let r = k[o], g = k[o + 1], b = k[o + 2];
+    if (fx === 'bw') { r = g = b = lum[i]; }
+    else { const m = lum[i]; r = m + (r - m) * sat; g = m + (g - m) * sat; b = m + (b - m) * sat; }
+    const L = Math.max(1, lum[i]);
+    const mixQ = fx === 'cartoon' ? 0.65 : 0.85;
+    const Lq = (Math.round((L / 255) * (steps - 1)) / (steps - 1)) * 255 * mixQ + L * (1 - mixQ) + 10;
+    const f = Lq / L;
+    let rr = r * f, gg = g * f, bb = b * f;
+    if (fx === 'bw') { const v = Math.min(255, Math.max(0, (Lq - 128) * 1.2 + 128)); rr = gg = bb = v; }
+    k[o] = rr; k[o + 1] = gg; k[o + 2] = bb;
+  }
+  // контуры по сглаженной яркости, без шума
+  const thr = fx === 'comic' ? 70 : fx === 'bw' ? 75 : 85;
+  const edge = new Uint8Array(n);
+  for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) {
+    const i = y * S + x;
+    if (alpha[i] < 10) continue;
+    const gx = -lum[i - S - 1] - 2 * lum[i - 1] - lum[i + S - 1] + lum[i - S + 1] + 2 * lum[i + 1] + lum[i + S + 1];
+    const gy = -lum[i - S - 1] - 2 * lum[i - S] - lum[i - S + 1] + lum[i + S - 1] + 2 * lum[i + S] + lum[i + S + 1];
+    if (Math.hypot(gx, gy) > thr) edge[i] = 1;
+  }
+  // убираем одиночные точки; в «Комиксе» линии толще
+  const thick = fx === 'comic' ? 1 : 0;
+  for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) {
+    const i = y * S + x; if (!edge[i]) continue;
+    let nb = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) nb += edge[i + dy * S + dx];
+    if (nb < 3) continue;
+    for (let dy = -thick; dy <= thick; dy++) for (let dx = -thick; dx <= thick; dx++) {
+      const o = (i + dy * S + dx) * 4; if (k[o + 3] < 10) continue;
+      k[o] = k[o] * 0.15 + 27 * 0.85; k[o + 1] = k[o + 1] * 0.15 + 22 * 0.85; k[o + 2] = k[o + 2] * 0.15 + 54 * 0.85;
+    }
+  }
+  if (fx === 'pop') {
+    for (let y = 0; y < S; y += 5) for (let x = (y / 5) % 2 ? 2 : 0; x < S; x += 5) {
+      const i = y * S + x, o = i * 4; if (alpha[i] > 10 && lum[i] < 150) { k[o] *= 0.55; k[o + 1] *= 0.55; k[o + 2] *= 0.55; }
+    }
+  }
+  return k;
+}
+
 
 const btn = (primary?: boolean): React.CSSProperties => ({
   padding: '10px 16px',
@@ -206,6 +226,7 @@ export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: 
   const [outline, setOutline] = useState(true);
   const [caption, setCaption] = useState('');
   const [fx, setFx] = useState<Fx>('normal');
+  const [tick, setTick] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const drag = useRef<{ x: number; y: number; px: number; py: number }>();
@@ -227,12 +248,6 @@ export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: 
     }
     const pad = outline ? 14 : 4;
     const inner = SIZE - pad * 2;
-    const clip = () => {
-      g.beginPath();
-      if (shape === 'circle') g.arc(SIZE / 2, SIZE / 2, inner / 2, 0, Math.PI * 2);
-      else if (shape === 'rounded') g.roundRect(pad, pad, inner, inner, 56);
-      else g.rect(pad, pad, inner, inner);
-    };
     // белая обводка как у настоящего стикера
     if (outline) {
       g.save();
@@ -247,15 +262,27 @@ export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: 
       g.fill();
       g.restore();
     }
-    g.save();
-    clip();
-    g.clip();
-    const scale = (Math.max(inner / img.width, inner / img.height)) * zoom;
+    const pc = document.createElement('canvas');
+    pc.width = SIZE;
+    pc.height = SIZE;
+    const pg = pc.getContext('2d');
+    if (!pg) return;
+    pg.beginPath();
+    if (shape === 'circle') pg.arc(SIZE / 2, SIZE / 2, inner / 2, 0, Math.PI * 2);
+    else if (shape === 'rounded') pg.roundRect(pad, pad, inner, inner, 56);
+    else pg.rect(pad, pad, inner, inner);
+    pg.clip();
+    const scale = Math.max(inner / img.width, inner / img.height) * zoom;
     const w = img.width * scale;
     const h = img.height * scale;
-    g.drawImage(img, SIZE / 2 - w / 2 + pos.x, SIZE / 2 - h / 2 + pos.y, w, h);
-    g.restore();
-    applyFx(g, fx);
+    pg.drawImage(img, SIZE / 2 - w / 2 + pos.x, SIZE / 2 - h / 2 + pos.y, w, h);
+    if (fx !== 'normal' && !drag.current) {
+      const id = pg.getImageData(0, 0, SIZE, SIZE);
+      const out = processFx(id.data, SIZE, fx);
+      id.data.set(out);
+      pg.putImageData(id, 0, 0);
+    }
+    g.drawImage(pc, 0, 0);
     if (caption.trim()) {
       const text = caption.trim();
       let fs = 56;
@@ -272,7 +299,7 @@ export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: 
       g.fillStyle = '#5a2edc';
       g.fillText(text, SIZE / 2, SIZE - 22);
     }
-  }, [img, zoom, pos, shape, outline, caption, fx]);
+  }, [img, zoom, pos, shape, outline, caption, fx, tick]);
 
   useEffect(draw, [draw]);
 
@@ -404,7 +431,10 @@ export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: 
           height={SIZE}
           onPointerDown={pointerDown}
           onPointerMove={pointerMove}
-          onPointerUp={() => (drag.current = undefined)}
+          onPointerUp={() => {
+            drag.current = undefined;
+            setTick((x) => x + 1);
+          }}
           onClick={() => !img && fileRef.current?.click()}
           style={{
             width: '100%',
@@ -424,7 +454,7 @@ export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: 
           onChange={(e) => pick(e.target.files?.[0])}
         />
         {img && (
-          <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, width: '100%' }}>
             Масштаб
             <input
               type="range"
@@ -433,7 +463,7 @@ export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: 
               step={0.05}
               value={zoom}
               onChange={(e) => setZoom(Number(e.target.value))}
-              style={{ flex: 1, accentColor: PURPLE }}
+              style={{ flex: 1, width: '100%', minWidth: 120, accentColor: PURPLE }}
             />
           </label>
         )}
