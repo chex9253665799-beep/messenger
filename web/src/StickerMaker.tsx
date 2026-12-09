@@ -14,6 +14,83 @@ type Props = {
 };
 
 const SIZE = 384;
+
+type Fx = 'normal' | 'cartoon' | 'comic' | 'pop' | 'bw';
+const FX: { id: Fx; name: string }[] = [
+  { id: 'normal', name: 'Как есть' },
+  { id: 'cartoon', name: 'Мультик' },
+  { id: 'comic', name: 'Комикс' },
+  { id: 'pop', name: 'Поп-арт' },
+  { id: 'bw', name: 'Ч/Б' },
+];
+
+/* мультяшная обработка прямо на устройстве: упрощение цветов + контуры */
+function applyFx(g: CanvasRenderingContext2D, fx: Fx) {
+  if (fx === 'normal') return;
+  const img = g.getImageData(0, 0, SIZE, SIZE);
+  const d = img.data;
+  const n = SIZE * SIZE;
+  const lum = new Float32Array(n);
+  for (let i = 0; i < n; i += 1) lum[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+  // размытие яркости 3×3, чтобы контуры были чище
+  const bl = new Float32Array(n);
+  for (let y = 1; y < SIZE - 1; y += 1)
+    for (let x = 1; x < SIZE - 1; x += 1) {
+      let s = 0;
+      for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) s += lum[(y + dy) * SIZE + x + dx];
+      bl[y * SIZE + x] = s / 9;
+    }
+  const levels = fx === 'comic' ? 4 : fx === 'pop' ? 3 : 6;
+  const step = 255 / (levels - 1);
+  const sat = fx === 'pop' ? 1.8 : fx === 'cartoon' ? 1.35 : 1.15;
+  const thr = fx === 'comic' ? 38 : fx === 'cartoon' ? 52 : 60;
+  for (let y = 1; y < SIZE - 1; y += 1)
+    for (let x = 1; x < SIZE - 1; x += 1) {
+      const i = y * SIZE + x;
+      const o = i * 4;
+      if (d[o + 3] < 10) continue;
+      let r = d[o];
+      let gg = d[o + 1];
+      let b = d[o + 2];
+      if (fx === 'bw') {
+        const v = Math.min(255, Math.max(0, (lum[i] - 128) * 1.35 + 128));
+        r = v;
+        gg = v;
+        b = v;
+      } else {
+        const m = (r + gg + b) / 3;
+        r = m + (r - m) * sat;
+        gg = m + (gg - m) * sat;
+        b = m + (b - m) * sat;
+      }
+      r = Math.round(Math.min(255, Math.max(0, r)) / step) * step;
+      gg = Math.round(Math.min(255, Math.max(0, gg)) / step) * step;
+      b = Math.round(Math.min(255, Math.max(0, b)) / step) * step;
+      const gx = -bl[i - SIZE - 1] - 2 * bl[i - 1] - bl[i + SIZE - 1] + bl[i - SIZE + 1] + 2 * bl[i + 1] + bl[i + SIZE + 1];
+      const gy = -bl[i - SIZE - 1] - 2 * bl[i - SIZE] - bl[i - SIZE + 1] + bl[i + SIZE - 1] + 2 * bl[i + SIZE] + bl[i + SIZE + 1];
+      if (Math.sqrt(gx * gx + gy * gy) > thr) {
+        r = 27;
+        gg = 22;
+        b = 54;
+      }
+      d[o] = r;
+      d[o + 1] = gg;
+      d[o + 2] = b;
+    }
+  if (fx === 'pop') {
+    // точки как в комиксах
+    for (let y = 0; y < SIZE; y += 6)
+      for (let x = (y / 6) % 2 ? 3 : 0; x < SIZE; x += 6) {
+        const o = (y * SIZE + x) * 4;
+        if (d[o + 3] > 10 && lum[y * SIZE + x] < 140) {
+          d[o] *= 0.6;
+          d[o + 1] *= 0.6;
+          d[o + 2] *= 0.6;
+        }
+      }
+  }
+  g.putImageData(img, 0, 0);
+}
 const PURPLE = 'var(--saturn-accent, #7C4DFF)';
 
 const btn = (primary?: boolean): React.CSSProperties => ({
@@ -128,6 +205,7 @@ export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: 
   const [shape, setShape] = useState<'circle' | 'rounded' | 'square'>('circle');
   const [outline, setOutline] = useState(true);
   const [caption, setCaption] = useState('');
+  const [fx, setFx] = useState<Fx>('normal');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const drag = useRef<{ x: number; y: number; px: number; py: number }>();
@@ -177,6 +255,7 @@ export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: 
     const h = img.height * scale;
     g.drawImage(img, SIZE / 2 - w / 2 + pos.x, SIZE / 2 - h / 2 + pos.y, w, h);
     g.restore();
+    applyFx(g, fx);
     if (caption.trim()) {
       const text = caption.trim();
       let fs = 56;
@@ -193,7 +272,7 @@ export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: 
       g.fillStyle = '#5a2edc';
       g.fillText(text, SIZE / 2, SIZE - 22);
     }
-  }, [img, zoom, pos, shape, outline, caption]);
+  }, [img, zoom, pos, shape, outline, caption, fx]);
 
   useEffect(draw, [draw]);
 
@@ -371,6 +450,13 @@ export function StickerMaker({ baseUrl, accessToken, userId, onClose, onSend }: 
           <button type="button" style={chip(outline)} onClick={() => setOutline(!outline)}>
             Белая обводка
           </button>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {FX.map((f) => (
+            <button type="button" key={f.id} style={chip(fx === f.id)} onClick={() => setFx(f.id)}>
+              {f.name}
+            </button>
+          ))}
         </div>
         <input
           value={caption}

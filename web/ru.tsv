@@ -75,7 +75,7 @@ Please provide the user ID and hit Enter.	Введите ID пользовате
 Founders	Основатели
 @username:server	@логин:сервер
 Restricted	Ограниченный
-Only member of parent space can join.	Войти могут только участники родительского пространства.
+Only member of parent space can join.	Войти могут только участники родительского сообщества.
 Private	Закрытый
 Only people with invite can join.	Войти можно только по приглашению.
 Public	Открытый
@@ -94,7 +94,7 @@ Rooms	Чаты
 Mentions	Упоминания
 Recent	Недавние
 No Sticker Packs!	Нет наборов стикеров!
-Add stickers from user, room or space settings.	Добавьте стикеры в настройках профиля, чата или пространства.
+Add stickers from user, room or space settings.	Добавьте стикеры в настройках профиля, чата или сообщества.
 React	Реакция
 Emoji	Эмодзи
 Decrypt message event to view.	Расшифруйте сообщение, чтобы прочитать.
@@ -126,8 +126,8 @@ Invalid Address	Неверный адрес
 Open	Открыть
 Leave Room	Покинуть чат
 Are you sure you want to leave this room?	Точно покинуть этот чат?
-Leave Space	Покинуть пространство
-Are you sure you want to leave this space?	Точно покинуть это пространство?
+Leave Space	Покинуть сообщество
+Are you sure you want to leave this space?	Точно покинуть это сообщество?
 This message has been deleted	Сообщение удалено
 Sent	Отправлено
 Unsupported message	Неподдерживаемое сообщение
@@ -143,7 +143,7 @@ Spoiler	Спойлер
 Failed to load image!	Не удалось загрузить изображение!
 Watch	Смотреть
 Failed to load video!	Не удалось загрузить видео!
-Space	Пространство
+Space	Сообщество
 View Error	Показать ошибку
 Join Error	Ошибка входа
 Invite Member	Пригласить участника
@@ -186,7 +186,7 @@ Open in Browser	Открыть в браузере
 Copy User ID	Копировать ID
 Copy User Link	Копировать ссылку
 Share	Поделиться
-Spaces	Пространства
+Spaces	Сообщества
 Direct Messages	Личные сообщения
 Blocked User	Заблокирован
 You do not receive any messages or invites from this user.	Вы не получаете сообщений и приглашений от этого пользователя.
@@ -286,20 +286,20 @@ Type	Тип
 Access	Доступ
 Advanced Options	Дополнительно
 Knock to Join	Вход по заявке
-New Space	Новое пространство
+New Space	Новое сообщество
 Leave	Выйти
-Space Settings	Настройки пространства
+Space Settings	Настройки сообщества
 More Options	Ещё
 Unknown	Неизвестно
 Suggested	Рекомендуемые
 Open Room	Открыть чат
 No Rooms	Нет чатов
-This space does not contains rooms yet.	В этом пространстве пока нет чатов.
+This space does not contains rooms yet.	В этом сообществе пока нет чатов.
 Error	Ошибка
 Existing Room	Существующий чат
 Add Room	Добавить чат
-Existing Space	Существующее пространство
-Add Space	Добавить пространство
+Existing Space	Существующее сообщество
+Add Space	Добавить сообщество
 No results found for	Ничего не найдено по запросу
 Search Messages	Поиск сообщений
 Sort by	Сортировка
@@ -463,7 +463,7 @@ Download complete. Saving conversations...	Загрузка завершена. 
 Looking for server...	Поиск сервера…
 Unable to connect to the homeserver. The homeserver or your internet connection may be down.	Нет связи с сервером. Возможно, нет интернета или сервер недоступен.
 Connection Lost! Reconnecting...	Связь потеряна. Переподключение…
-Create Space	Создать пространство
+Create Space	Создать сообщество
 No Direct Messages	Нет личных сообщений
 You do not have any direct messages yet.	У вас пока нет личных сообщений.
 Direct Message	Личное сообщение
@@ -495,7 +495,7 @@ Notification Messages	Уведомления
 All Notifications	Все уведомления
 Highlighted	Важные
 No Notifications	Нет уведомлений
-Build a space for your community.	Создайте пространство для своей команды.
+Build a space for your community.	Создайте сообщество для своей команды.
 Become a part of existing community.	Присоединитесь к существующему сообществу.
 Manage Accounts	Аккаунты
 User Settings	Настройки
@@ -504,3 +504,59 @@ Unpin	Открепить
 Lobby	Лобби
 Toggle Wrap	Перенос строк
 Click to see image	Нажмите, чтобы увидеть изображение
+Add server name to explore public communities.	Добавьте сервер, чтобы посмотреть его сообщества.
+Block Messages	Блокировать сообщения
+Change Limit	Изменить лимит
+Custom Limit	Свой лимит
+Day of the Month	День месяца
+Day of the Week	День недели
+Default Pack	Набор по умолчанию
+Failed to load public rooms. Please try again.	Не удалось загрузить чаты. Попробуйте ещё раз.
+Failed to remove packs! Please try again.	Не удалось удалить наборы. Попробуйте ещё раз.
+Failed to report message! Please try again.	Не удалось отправить жалобу. Попробуйте ещё раз.
+Favorite Packs	Избранные наборы
+Featured Rooms	Рекомендуемые чаты
+Featured Spaces	Рекомендуемые сообщества
+Homeserver List	Список серверов
+Inaccessible	Недоступно
+Invalid Request! Failed to get any registration options.	Ошибка: сервер не прислал способов регистрации.
+Join New Space	Войти в новое сообщество
+Leaving...	Выход…
+Missing Browser Feature	Браузер не поддерживает нужную функцию
+No changes detected.	Изменений нет.
+No communities found!	Сообщества не найдены!
+No permission changes detected.	Права не менялись.
+No rooms or spaces featured by client provider.	Рекомендаций пока нет.
+Only My	Только мои
+Pack from rooms will appear here. You do not have any room with packs yet.	Здесь появятся наборы из чатов. Пока чатов с наборами нет.
+Passphrase (Optional)	Фраза (необязательно)
+Password has been reset successfully. Please login with your new password.	Пароль сброшен. Войдите с новым паролем.
+Per Page Item Limit	Элементов на странице
+Popular Communities	Популярные сообщества
+Reason (Optional)	Причина (необязательно)
+Reordering	Перемещение
+Report All	Пожаловаться на все
+Room Packs	Наборы чатов
+Set Main	Сделать основным
+Unset Main	Убрать основной
+Space Upgraded	Сообщество обновлено
+There are no emoji or sticker packs to display at the moment.	Пока нет наборов эмодзи и стикеров.
+This application does not support registration on this homeserver.	Регистрация на этом сервере через приложение недоступна.
+This space has been replaced and is no longer active.	Это сообщество заменено и больше не активно.
+To publish an address, it needs to be set as a local address first	Чтобы опубликовать адрес, сначала задайте его как локальный
+Topic (Optional)	Тема (необязательно)
+Address (Optional)	Адрес (необязательно)
+Unpublish	Снять с публикации
+Users with sufficient power level can pin a messages from its context menu.	Закреплять сообщения можно через их меню, если хватает прав.
+Your account does not have any email attached.	К аккаунту не привязана почта.
+Open New Space	Открыть новое сообщество
+Matrix ID	ID в Сатурне
+Allowed addresses	Разрешённые адреса
+Denied addresses	Запрещённые адреса
+Leave	Выйти
+Home	Главная
+Inbox	Входящие
+Warning	Внимание
+Pick	Выбрать
+(optional)	(необязательно)
+Drop Typing Status	Не показывать «печатает»

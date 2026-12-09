@@ -267,12 +267,17 @@ t = t.replace("import { useClient } from '../../../hooks/useClient';",
               "import { useClient } from '../../../hooks/useClient';\nimport { MessageHideItem } from '../HiddenEvents';", 1)
 t = t.replace("{!redacted && canDelete && (\n",
               "<MessageHideItem eventId={event.event_id} onClose={closeMenu} />\n{!redacted && canDelete && (\n")
-# пункт «Удалить» и заголовок окна → «Удалить у всех»
+# пункт «Удалить» → «Удалить у всех», удаляет сразу, без окна с причиной
 i = t.find("export const MessageDeleteItem")
 j = t.find("export const MessageReportItem", i)
 if i >= 0 and j > i:
     part = t[i:j].replace(">Удалить сообщение<", ">Удалить у всех<").replace("          Удалить\n", "          Удалить у всех\n")
+    part = part.replace("onClick={() => setOpen(true)}", "onClick={() => {\n          deleteMessage(undefined);\n          onClose?.();\n        }}")
+    part = part.replace("Reason{' '}", "Причина{' '}").replace("(optional)", "(необязательно)")
+    part = part.replace("'Deleting...' : 'Delete'", "'Удаление…' : 'Удалить'")
     t = t[:i] + part + t[j:]
+t = t.replace("'Pin Message'", "'Закрепить'").replace("'Unpin Message'", "'Открепить'")
+t = t.replace("'Reporting...' : 'Report'", "'Отправка…' : 'Пожаловаться'")
 if "MessageHideItem eventId" not in t or "MessageHideItem } from" not in t:
     problems.append("Message.tsx: не удалось добавить «Удалить у себя»")
 (src / msg).write_text(t, encoding="utf-8")

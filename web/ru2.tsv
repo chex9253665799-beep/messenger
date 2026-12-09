@@ -5,12 +5,12 @@ Access & privacy	Доступ и приватность
 Account	Аккаунт
 Activity	Активность
 Add Reaction	Добавить реакцию
-Add Space	Добавить пространство
+Add Space	Добавить сообщество
 Add your own emoji and sticker pack to use in room.	Добавьте свой набор эмодзи и стикеров для этого чата.
 All	Все
 Allow Federation	Разрешить федерацию
 Anyone can send request to join this room.	Любой может отправить заявку на вход в чат.
-Anyone can send request to join this space.	Любой может отправить заявку на вход в пространство.
+Anyone can send request to join this space.	Любой может отправить заявку на вход в сообщество.
 Ban	Забанить
 Banned	Забаненные
 Bio	О себе
@@ -24,9 +24,9 @@ Compact	Компактный
 Call	Звонок
 Calls	Звонки
 Change Room Access	Изменить доступ к чату
-Change Space Access	Изменить доступ к пространству
+Change Space Access	Изменить доступ к сообществу
 Change how people can join the room.	Как люди могут войти в чат.
-Change how people can join the space.	Как люди могут войти в пространство.
+Change how people can join the space.	Как люди могут войти в сообщество.
 Changes to history visibility will only apply to future messages. The visibility of existing history will have no effect.	Изменение видимости истории касается только новых сообщений.
 Choose between light and dark theme based on system preference.	Светлая или тёмная тема — как в системе.
 Clear all your locally stored data and reload from server.	Удалить данные на устройстве и загрузить заново с сервера.
@@ -99,14 +99,14 @@ Leave	Выйти
 Left	Вышедшие
 Legacy Username Color	Старые цвета имён
 List the room in the public directory to make it discoverable by others.	Показать чат в общем каталоге, чтобы его могли найти.
-List the space in the public directory to make it discoverable by others.	Показать пространство в общем каталоге.
+List the space in the public directory to make it discoverable by others.	Показать сообщество в общем каталоге.
 Load password protected copy of encryption data from device to decrypt your messages.	Загрузить с устройства защищённую паролем копию ключей шифрования.
 Save password protected copy of encryption data on your device to decrypt messages later.	Сохранить на устройство защищённую паролем копию ключей шифрования.
 Local Addresses	Локальные адреса
 Manage	Управление
 Manage Emojis & Stickers	Эмодзи и стикеры
 Manage and customize incremental power levels for users.	Настройка уровней прав для участников.
-Manage space rooms	Чаты пространства
+Manage space rooms	Чаты сообщества
 Manage your devices on OIDC dashboard.	Управление устройствами в кабинете аккаунта.
 Members	Участники
 Mention @room	Упомянуть всех (@room)
@@ -128,12 +128,12 @@ Notification permission is blocked. Please allow notification permission from br
 Notifications	Уведомления
 Notifications are not supported by the system.	Система не поддерживает уведомления.
 Old Room	Старый чат
-Old Space	Старое пространство
+Old Space	Старое сообщество
 Once enabled, encryption cannot be disabled!	Включённое шифрование нельзя отключить!
 Open Chat	Открыть чат
 Toggle Chat	Чат
 Open New Room	Открыть новый чат
-Open New Space	Открыть новое пространство
+Open New Space	Открыть новое сообщество
 Options	Параметры
 Ordered List	Нумерованный список
 Unordered List	Маркированный список
@@ -206,13 +206,13 @@ Setting up your recovery key	Настраиваем ключ восстанов�
 Settings	Настройки
 Show your own messages on the right side, in a different shade.	Свои сообщения справа другим цветом.
 Source Code	Исходный код
-Space Access	Доступ к пространству
-Space Avatar	Аватар пространства
-Space Name	Название пространства
-Space Overview	Обзор пространства
-Space Topic	Тема пространства
-Space Upgrade	Обновление пространства
-Spaces	Пространства
+Space Access	Доступ к сообществу
+Space Avatar	Аватар сообщества
+Space Name	Название сообщества
+Space Overview	Обзор сообщества
+Space Topic	Тема сообщества
+Space Upgrade	Обновление сообщества
+Spaces	Сообщества
 Spoiler	Спойлер
 Start Camera	Включить камеру
 Stop Camera	Выключить камеру
@@ -235,7 +235,7 @@ Unblock User	Разблокировать
 Unverified Device	Неподтверждённое устройство
 Unverified Devices	Неподтверждённые устройства
 Upgrade Room	Обновить чат
-Upgrade Space	Обновить пространство
+Upgrade Space	Обновить сообщество
 User Menu	Меню пользователя
 Users from other servers can join.	Могут войти пользователи других серверов.
 Verifying this device	Проверка этого устройства
