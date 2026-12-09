@@ -95,7 +95,7 @@ export function ChatPreviewRows({
           {roomName}
         </Text>
         {event && (
-          <Text as="span" size="T200" priority="300" style={{ flexShrink: 0, color: strong ? '#7C4DFF' : undefined }}>
+          <Text as="span" size="T200" priority="300" style={{ flexShrink: 0, color: strong ? 'var(--saturn-accent, #7C4DFF)' : undefined }}>
             {chatTime(event.origin_server_ts)}
           </Text>
         )}

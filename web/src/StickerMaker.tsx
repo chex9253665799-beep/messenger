@@ -14,7 +14,7 @@ type Props = {
 };
 
 const SIZE = 384;
-const PURPLE = '#7C4DFF';
+const PURPLE = 'var(--saturn-accent, #7C4DFF)';
 
 const btn = (primary?: boolean): React.CSSProperties => ({
   padding: '10px 16px',

@@ -25,8 +25,9 @@ import { useGetRoomName } from '../../../hooks/storage/useGetRoomName';
 import { Settings, SettingsPages } from '../../../features/settings';
 import { Modal500 } from '../../../components/Modal500';
 import { searchModalAtom } from '../../../state/searchModal';
+import { AppearancePanel } from '../../../features/room/ChatTheme';
 
-const PURPLE = '#7C4DFF';
+const PURPLE = 'var(--saturn-accent, #7C4DFF)';
 type PanelId = 'status' | 'communities' | 'calls';
 
 export const saturnOpen = (what: string) =>
@@ -59,6 +60,7 @@ export function SaturnMenuItems({ requestClose }: { requestClose: () => void }) 
       {item('Уведомления', Icons.Bell, () => navigate(getInboxPath()))}
       {item('ИИ-помощник', Icons.Bulb, () => saturnOpen('ai'))}
       {item('YouTube', Icons.Play, () => saturnOpen('yt'))}
+      {item('Оформление', Icons.Photo, () => saturnOpen('appearance'))}
       {item('Настройки', Icons.Setting, () => saturnOpen('settings'))}
     </>
   );
@@ -411,6 +413,7 @@ export function SaturnHomeExtras() {
   const [panel, setPanel] = useState<PanelId>();
   const [settings, setSettings] = useState<SettingsPages | undefined>();
   const [fabMenu, setFabMenu] = useState(false);
+  const [appearance, setAppearance] = useState(false);
 
   useEffect(() => {
     document.body.classList.add('saturn-home');
@@ -418,6 +421,7 @@ export function SaturnHomeExtras() {
       const what = (e as CustomEvent).detail;
       if (what === 'settings') setSettings(SettingsPages.GeneralPage);
       if (what === 'devices') setSettings(SettingsPages.DevicesPage);
+      if (what === 'appearance') setAppearance(true);
     };
     window.addEventListener('saturn-open', onOpen);
     return () => {
@@ -485,6 +489,7 @@ export function SaturnHomeExtras() {
           <Settings initialPage={settings} requestClose={() => setSettings(undefined)} />
         </Modal500>
       )}
+      {appearance && <AppearancePanel onClose={() => setAppearance(false)} />}
       <Box style={{ height: 70 }} className="saturn-mobile-only" />
     </>
   );

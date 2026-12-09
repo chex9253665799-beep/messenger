@@ -9,7 +9,7 @@ import { Avatar, Box, Icon, Icons, Text } from 'folds';
 import { NavButton, NavItem, NavItemContent } from '../../../components/nav';
 import { useClient } from '../../../hooks/useClient';
 
-const PURPLE = '#7C4DFF';
+const PURPLE = 'var(--saturn-accent, #7C4DFF)';
 
 function Shell({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   useEffect(() => {

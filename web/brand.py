@@ -346,6 +346,31 @@ sub("src/app/pages/client/home/useHomeRooms.ts",
     "export const useHomeRooms = () => {",
     "// Сатурн: личные чаты показываем вместе с группами, как в привычных мессенджерах\nconst NO_DIRECTS = new Set<string>();\nexport const useHomeRooms = () => {")
 sub("src/app/pages/client/SidebarNav.tsx", "    <Sidebar>", "    <Sidebar className=\"saturn-sidebar\">")
+# ===== Экран чата: обои, плашка о шифровании, тема и экспорт, поле ввода =====
+shutil.copy(WEB / "src/ChatTheme.tsx", src / "src/app/features/room/ChatTheme.tsx")
+rv = "src/app/features/room/RoomView.tsx"
+t = (src / rv).read_text(encoding="utf-8")
+t = t.replace("import { RoomInput } from './RoomInput';", "import { RoomInput } from './RoomInput';\nimport { useChatThemeStyle } from './ChatTheme';", 1)
+t = t.replace("  return (\n    <Page ref={roomViewRef}>",
+              "  const saturnWall = useChatThemeStyle();\n  return (\n    <Page ref={roomViewRef} className=\"saturn-room\" style={saturnWall}>", 1)
+t = t.replace("<RoomInput editor={editor} fileDropContainerRef={roomViewRef} ref={roomInputRef} />",
+              "<div className=\"saturn-composer\"><RoomInput editor={editor} fileDropContainerRef={roomViewRef} ref={roomInputRef} /></div>", 1)
+if "useChatThemeStyle()" not in t or "import { useChatThemeStyle }" not in t:
+    problems.append("RoomView: обои не подключены")
+(src / rv).write_text(t, encoding="utf-8")
+ri2 = "src/app/components/room-intro/RoomIntro.tsx"
+sub(ri2, "    <Box direction=\"Column\" grow=\"Yes\" gap=\"500\" {...props} ref={ref}>",
+         "    <Box direction=\"Column\" grow=\"Yes\" gap=\"500\" {...props} ref={ref}>\n      <EncryptionNotice />")
+t = (src / ri2).read_text(encoding="utf-8")
+k = t.find("\nimport ")
+t = t[:k] + "\nimport { EncryptionNotice } from '../../features/room/ChatTheme';" + t[k:]
+(src / ri2).write_text(t, encoding="utf-8")
+sub(ri, "                onClick={() => setToolbar(!toolbar)}", "                className=\"saturn-hide-mobile\"\n                onClick={() => setToolbar(!toolbar)}")
+sub(ri, "                <Icon src={Icons.Photo} />\n              </IconButton>\n              {stickerMaker && (",
+        "                <Icon src={Icons.Star} />\n              </IconButton>\n              <IconButton onClick={() => pickFile('image/*,video/*')} variant=\"SurfaceVariant\" size=\"300\" radii=\"300\" title=\"Фото или видео\" aria-label=\"Фото или видео\">\n                <Icon src={Icons.Photo} />\n              </IconButton>\n              {stickerMaker && (")
+sub(ri, '<IconButton onClick={submit} variant="SurfaceVariant" size="300" radii="300">',
+        '<IconButton onClick={submit} variant="Primary" fill="Solid" size="400" radii="Pill" className="saturn-send" aria-label="Отправить">')
+
 css = (WEB / "src/saturn.css").read_text(encoding="utf-8")
 idx2 = src / "index.html"
 idx2.write_text(idx2.read_text(encoding="utf-8").replace("</head>", "<style>" + css + "</style>\n</head>", 1), encoding="utf-8")
@@ -362,6 +387,10 @@ if anchor in t:
     (src / rvh).write_text(t, encoding="utf-8")
 else:
     problems.append("RoomViewHeader: не найдено место для «Очистить историю»")
+sub(rvh, "import { ClearHistoryMenuItem } from './ClearHistory';",
+         "import { ClearHistoryMenuItem } from './ClearHistory';\nimport { ChatThemeMenuItem, ExportChatMenuItem } from './ChatTheme';")
+sub(rvh, "        <ClearHistoryMenuItem requestClose={requestClose} />\n",
+         "        <ChatThemeMenuItem requestClose={requestClose} />\n        <ExportChatMenuItem requestClose={requestClose} />\n        <ClearHistoryMenuItem requestClose={requestClose} />\n")
 
 # кружки показываем круглыми
 sub("src/app/components/message/content/VideoContent.tsx",
