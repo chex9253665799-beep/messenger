@@ -13,6 +13,7 @@ type Props = {
   onSend: (mxc: string, shortcode: string, label: string) => void;
 };
 
+const PURPLE = 'var(--saturn-accent, #7C4DFF)';
 const SIZE = 384;
 
 type Fx = 'normal' | 'cartoon' | 'comic' | 'pop' | 'bw';

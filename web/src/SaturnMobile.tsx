@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSetAtom } from 'jotai';
+import { atom, useAtom, useSetAtom } from 'jotai';
 import { Box, Icon, Icons, MenuItem, Text } from 'folds';
 import { useClient } from '../../../hooks/useClient';
 import {
@@ -29,6 +29,8 @@ import { AppearancePanel } from '../../../features/room/ChatTheme';
 
 const PURPLE = 'var(--saturn-accent, #7C4DFF)';
 type PanelId = 'status' | 'communities' | 'calls';
+// какая вкладка открыта — общая для нижних вкладок (телефон) и левой панели (компьютер)
+export const saturnTabAtom = atom<PanelId | undefined>(undefined);
 
 export const saturnOpen = (what: string) =>
   window.dispatchEvent(new CustomEvent('saturn-open', { detail: what }));
@@ -442,12 +444,59 @@ function TabCalls({ on }: TabIconProps) {
   );
 }
 
+const TABS = [
+  { id: undefined, label: 'Чаты', icon: TabChats },
+  { id: 'communities', label: 'Сообщества', icon: TabCommunities },
+  { id: 'status', label: 'Статус', icon: TabStatus },
+  { id: 'calls', label: 'Звонки', icon: TabCalls },
+];
+
+/* ---------- левая панель на компьютере, как в WhatsApp ---------- */
+export function SaturnRail({ bottom }: { bottom?: React.ReactNode }) {
+  const navigate = useNavigate();
+  const [panel, setPanel] = useAtom(saturnTabAtom);
+  return (
+    <div className="saturn-rail">
+      <div className="saturn-rail-top">
+        {TABS.map((t) => {
+          const on = panel === t.id;
+          const TabIcon = t.icon;
+          return (
+            <button
+              type="button"
+              key={t.label}
+              title={t.label}
+              aria-label={t.label}
+              className={on ? 'active' : ''}
+              onClick={() => {
+                setPanel(t.id as PanelId | undefined);
+                if (!window.location.hash.startsWith('#/home')) navigate(getHomePath());
+              }}
+            >
+              <TabIcon on={on} />
+            </button>
+          );
+        })}
+      </div>
+      <div className="saturn-rail-bottom">
+        <button type="button" title="Оформление" aria-label="Оформление" onClick={() => saturnOpen('appearance')}>
+          <Icon src={Icons.Palette} />
+        </button>
+        <button type="button" title="Настройки" aria-label="Настройки" onClick={() => saturnOpen('settings')}>
+          <Icon src={Icons.Setting} />
+        </button>
+        {bottom}
+      </div>
+    </div>
+  );
+}
+
 /* ---------- главный экран: поиск, FAB, нижние вкладки ---------- */
 export function SaturnHomeExtras() {
   const navigate = useNavigate();
   const openCreateRoom = useOpenCreateRoomModal();
   const setSearch = useSetAtom(searchModalAtom);
-  const [panel, setPanel] = useState<PanelId>();
+  const [panel, setPanel] = useAtom(saturnTabAtom);
   const [settings, setSettings] = useState<SettingsPages | undefined>();
   const [fabMenu, setFabMenu] = useState(false);
   const [appearance, setAppearance] = useState(false);
@@ -493,12 +542,7 @@ export function SaturnHomeExtras() {
       </div>
 
       <nav className="saturn-tabs saturn-mobile-only">
-        {[
-          { id: undefined, label: 'Чаты', icon: TabChats },
-          { id: 'communities', label: 'Сообщества', icon: TabCommunities },
-          { id: 'status', label: 'Статус', icon: TabStatus },
-          { id: 'calls', label: 'Звонки', icon: TabCalls },
-        ].map((t) => {
+        {TABS.map((t) => {
           const on = panel === t.id;
           const TabIcon = t.icon;
           return (

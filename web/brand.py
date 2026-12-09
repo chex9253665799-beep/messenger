@@ -350,7 +350,19 @@ sub("src/app/pages/client/home/useHomeRooms.ts",
 sub("src/app/pages/client/home/useHomeRooms.ts",
     "export const useHomeRooms = () => {",
     "// Сатурн: личные чаты показываем вместе с группами, как в привычных мессенджерах\nconst NO_DIRECTS = new Set<string>();\nexport const useHomeRooms = () => {")
-sub("src/app/pages/client/SidebarNav.tsx", "    <Sidebar>", "    <Sidebar className=\"saturn-sidebar\">")
+sn = "src/app/pages/client/SidebarNav.tsx"
+sub(sn, "    <Sidebar>", "    <Sidebar className=\"saturn-sidebar\">")
+# Сатурн: на компьютере слева только вкладки Чаты · Сообщества · Статус · Звонки и настройки, как в WhatsApp
+t = (src / sn).read_text(encoding="utf-8")
+a = t.find("      <SidebarContent")
+b = t.find("      />\n    </Sidebar>")
+if a > 0 and b > a:
+    t = (t[:a] + "      <SaturnRail bottom={<><UnverifiedTab /><SettingsTab /></>} />\n" + t[b + len("      />\n"):])
+    t = t.replace("import { CreateTab } from './sidebar/CreateTab';",
+                  "import { CreateTab } from './sidebar/CreateTab';\nimport { SaturnRail } from './home/SaturnMobile';", 1)
+    (src / sn).write_text(t, encoding="utf-8")
+else:
+    problems.append("SidebarNav: левая панель не заменена")
 # ===== Голосовые и кружки как в привычных мессенджерах =====
 shutil.copy(WEB / "src/SaturnMedia.tsx", src / "src/app/components/message/SaturnMedia.tsx")
 sub("src/app/features/room/hooks/useSendMessage.ts", "const useSendLocalMessage = () => {", "export const useSendLocalMessage = () => {")
@@ -400,6 +412,14 @@ css += (".saturn-home-bg{background:linear-gradient(180deg,#ffffff 0%,#f6f2ff 60
 idx2 = src / "index.html"
 idx2.write_text(idx2.read_text(encoding="utf-8").replace("</head>", "<style>" + css + "</style>\n</head>", 1), encoding="utf-8")
 
+# Приветственный экран: значок Сатурна большой и бледный — за текстом, а не над ним
+wpp = "src/app/pages/client/WelcomePage.tsx"
+sub(wpp, 'icon={<img width="70" height="70" src={CinnySVG} alt="Cinny Logo" />}', 'icon={<span />}')
+sub(wpp, "        <PageHeroSection>", """        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <img src={CinnySVG} alt="" aria-hidden style={{ position: 'absolute', width: 360, height: 360, opacity: 0.14, pointerEvents: 'none', borderRadius: 80 }} />
+        <PageHeroSection style={{ position: 'relative' }}>""")
+sub(wpp, "        </PageHeroSection>", "        </PageHeroSection>\n        </div>")
+
 # ===== Главный экран: без «Войти по адресу», «Новая группа», светлый фон с Сатурном =====
 t = (src / hm).read_text(encoding="utf-8")
 a = t.find("              <UseStateProvider initial={false}>", t.find("<PageNav"))
@@ -412,6 +432,25 @@ i = t.find("<PageNav")
 j = t.find("                          Создать чат", i)
 if j > 0:
     t = t[:j] + "                          Новая группа" + t[j + len("                          Создать чат"):]
+    k = t.rfind("              <NavItem variant=\"Background\" radii=\"400\" aria-selected={createRoomSelected}>", 0, j)
+    t = (t[:k] + """              <NavItem variant="Background" radii="400">
+                <NavButton onClick={() => navigate(getDirectCreatePath())}>
+                  <NavItemContent>
+                    <Box as="span" grow="Yes" alignItems="Center" gap="200">
+                      <Avatar size="200" radii="400">
+                        <Icon src={Icons.Message} size="100" />
+                      </Avatar>
+                      <Box as="span" grow="Yes">
+                        <Text as="span" size="Inherit" truncate>
+                          Новый чат
+                        </Text>
+                      </Box>
+                    </Box>
+                  </NavItemContent>
+                </NavButton>
+              </NavItem>
+""" + t[k:])
+    t = t.replace("  getHomeCreatePath,", "  getHomeCreatePath,\n  getDirectCreatePath,", 1)
 t = t.replace("    <PageNav>\n", "    <PageNav className=\"saturn-home-bg\">\n", 1)
 t = t.replace("        <PageNavContent scrollRef={scrollRef}>", "        <PageNavContent scrollRef={scrollRef} transparent>", 1)
 t = t.replace("        </PageNavContent>\n", "          <div className=\"saturn-home-art\" />\n        </PageNavContent>\n", 1)

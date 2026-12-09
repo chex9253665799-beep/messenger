@@ -36,3 +36,16 @@
 .saturn-composer > div{border-radius:26px!important}
 .saturn-send{border-radius:50%!important}
 @media (max-width:749px){.saturn-hide-mobile{display:none!important}}
+
+/* компьютер: левая панель как в WhatsApp */
+.saturn-rail{display:flex;flex-direction:column;justify-content:space-between;align-items:center;height:100%;width:100%;padding:12px 0;background:#f3f0fb;border-right:1px solid rgba(124,77,255,.12)}
+.saturn-rail-top,.saturn-rail-bottom{display:flex;flex-direction:column;align-items:center;gap:8px}
+.saturn-rail button{width:44px;height:44px;border:none;border-radius:50%;background:none;color:#54566e;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.saturn-rail button:hover{background:rgba(124,77,255,.10)}
+.saturn-rail button.active{background:color-mix(in srgb, var(--saturn-accent,#7C4DFF) 18%, transparent)}
+@media (min-width:750px){
+  .saturn-home-bg{position:relative;width:380px!important;min-width:320px}
+  .saturn-home-bg .saturn-panel{position:absolute;inset:0;z-index:20}
+  .saturn-home-bg .saturn-panel .saturn-fab-group{position:absolute;bottom:24px}
+}
+@media (max-width:1000px) and (min-width:750px){.saturn-home-bg{width:320px!important}}
