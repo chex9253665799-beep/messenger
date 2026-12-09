@@ -1,0 +1,34 @@
+/* Сатурн: оформление главного экрана в стиле привычных мессенджеров */
+.saturn-chat-item{height:auto!important;min-height:68px}
+.saturn-chat-item > a, .saturn-chat-item > button{padding-top:8px;padding-bottom:8px}
+.saturn-search{width:100%;display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:24px;border:none;background:rgba(124,77,255,.08);color:#6b6f8a;font-size:15px;cursor:pointer;text-align:left}
+.saturn-mobile-only{display:none!important}
+@media (max-width:749px){
+  .saturn-mobile-only{display:flex!important}
+  body.saturn-home .saturn-sidebar{display:none!important}
+}
+.saturn-tabs{position:fixed;left:0;right:0;bottom:0;height:68px;background:var(--saturn-bg,#fff);border-top:1px solid rgba(124,77,255,.15);justify-content:space-around;align-items:center;z-index:2600;padding-bottom:env(safe-area-inset-bottom)}
+.saturn-tabs button{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;color:inherit;cursor:pointer}
+.saturn-tabs .pill{display:flex;align-items:center;justify-content:center;width:58px;height:30px;border-radius:16px}
+.saturn-tabs button.active .pill{background:rgba(124,77,255,.18);color:#7C4DFF}
+.saturn-fab-group{position:fixed;right:16px;bottom:84px;z-index:2601;flex-direction:column;align-items:flex-end;gap:12px;display:flex}
+.saturn-fab{width:58px;height:58px;border-radius:18px;border:none;background:#7C4DFF;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(124,77,255,.4);cursor:pointer}
+.saturn-fab.small{width:44px;height:44px;border-radius:14px;background:#efeaff;color:#5a2edc;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.saturn-fab-menu{display:flex;flex-direction:column;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.2);overflow:hidden}
+.saturn-fab-menu button{border:none;background:none;padding:14px 20px;font-size:15px;text-align:left;cursor:pointer;color:#1b1636}
+.saturn-fab-menu button+button{border-top:1px solid #eee}
+.saturn-panel{position:fixed;inset:0 0 68px 0;z-index:2550;background:var(--saturn-bg,#fff);color:#1b1636;display:flex;flex-direction:column}
+@media (min-width:750px){.saturn-panel{inset:0}}
+.saturn-panel-head{display:flex;align-items:center;gap:10px;padding:14px 16px}
+.saturn-back{border:none;background:none;font-size:24px;cursor:pointer;color:inherit}
+.saturn-panel-body{flex:1;overflow-y:auto;padding:0 8px 90px}
+.saturn-row{display:flex;align-items:center;gap:14px;width:100%;padding:10px 10px;border:none;background:none;text-align:left;cursor:pointer;color:inherit;border-radius:12px}
+.saturn-row:hover{background:rgba(124,77,255,.06)}
+.saturn-row-title{font-size:16px;font-weight:600}
+.saturn-row-sub{font-size:13px;color:#6b6f8a;margin-top:2px}
+.saturn-section{font-size:14px;font-weight:600;color:#6b6f8a;padding:16px 10px 6px}
+.saturn-empty{padding:10px;color:#6b6f8a;font-size:14px}
+.saturn-note{margin:4px 10px;padding:12px 14px;border-radius:14px;background:rgba(124,77,255,.08);font-size:13px;line-height:1.45;color:#3a2f66}
+.saturn-icon-circle{width:48px;height:48px;border-radius:50%;background:#7C4DFF;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.saturn-plus{position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:#7C4DFF;color:#fff;border:2px solid #fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.saturn-viewer{position:fixed;inset:0;background:#000;z-index:2700;display:flex;flex-direction:column}

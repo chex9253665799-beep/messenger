@@ -283,6 +283,73 @@ sub(rt, "  const ct = useClient();\n", "  const ct = useClient();\n  useHiddenEv
 sub(rt, "  const renderMatrixEvent = (event: MessageEventWithoutRoomId, item: number, collapse: boolean) => {\n",
         "  const renderMatrixEvent = (event: MessageEventWithoutRoomId, item: number, collapse: boolean) => {\n    if (isHiddenEvent(event.event_id)) return null;\n")
 
+# ===== Главный экран как в привычных мессенджерах =====
+shutil.copy(WEB / "src/ChatPreview.tsx", src / "src/app/features/room-nav/ChatPreview.tsx")
+shutil.copy(WEB / "src/SaturnMobile.tsx", src / "src/app/pages/client/home/SaturnMobile.tsx")
+rni = "src/app/features/room-nav/RoomNavItem.tsx"
+t = (src / rni).read_text(encoding="utf-8")
+ok = True
+def rep(t, a, b, count=1):
+    global ok
+    if a not in t:
+        ok = False
+        return t
+    return t.replace(a, b, count)
+t = rep(t, "import { RoomAvatar, RoomIcon } from '../../components/room-avatar';",
+        "import { RoomAvatar, RoomIcon } from '../../components/room-avatar';\nimport { ChatPreviewRows } from './ChatPreview';")
+t = rep(t, "  unread?: boolean;\n};\nexport function RoomNavItem({",
+        "  unread?: boolean;\n  latestEvent?: any;\n};\nexport function RoomNavItem({")
+t = rep(t, "  notifications,\n  unread,\n}: RoomNavItemProps) {",
+        "  notifications,\n  unread,\n  latestEvent,\n}: RoomNavItemProps) {")
+t = rep(t, "      highlight={unreadOrNotification}\n      aria-selected={selected}",
+        "      highlight={unreadOrNotification}\n      className={latestEvent !== undefined || showAvatar ? 'saturn-chat-item' : undefined}\n      aria-selected={selected}")
+i = t.find("<NavItemContent>", t.find("export function RoomNavItem("))
+j = t.find('<Avatar size="200" radii="400">', i)
+if j > 0:
+    t = t[:j] + '<Avatar size="400" radii="Pill">' + t[j + len('<Avatar size="200" radii="400">'):]
+else:
+    ok = False
+old_name = """            <Box as="span" grow="Yes">
+              <Text
+                priority={unreadOrNotification ? '500' : '300'}
+                as="span"
+                size="Inherit"
+                truncate
+              >
+                {roomName}
+              </Text>
+            </Box>"""
+t = rep(t, old_name, "            <ChatPreviewRows roomId={roomId} roomName={roomName} event={latestEvent} strong={!!unreadOrNotification} />")
+(src / rni).write_text(t, encoding="utf-8")
+if not ok:
+    problems.append("RoomNavItem: часть правок для превью не применилась")
+
+hm = "src/app/pages/client/home/Home.tsx"
+sub(hm, "import { SaturnAppsNav } from './SaturnApps';",
+        "import { SaturnAppsNav } from './SaturnApps';\nimport { SaturnHomeExtras, SaturnMenuItems } from './SaturnMobile';")
+sub(hm, "                        unread={unreadRooms.has(roomId)}\n",
+        "                        unread={unreadRooms.has(roomId)}\n                        latestEvent={roomToLatestEvent.get(roomId) ?? null}\n")
+sub(hm, "            <Text size=\"H4\" truncate>\n              Главная\n            </Text>",
+        "            <Text size=\"H3\" truncate style={{ color: '#7C4DFF', fontWeight: 800 }}>\n              Сатурн\n            </Text>")
+sub(hm, "            Прочитано\n          </Text>\n        </MenuItem>\n",
+        "            Прочитать все\n          </Text>\n        </MenuItem>\n        <SaturnMenuItems requestClose={requestClose} />\n")
+sub(hm, "style={{ maxWidth: toRem(160), width: '100vw' }}", "style={{ maxWidth: toRem(230), width: '100vw' }}")
+sub(hm, "      <HomeHeader />\n", "      <HomeHeader />\n      <SaturnHomeExtras />\n")
+sub(hm, "estimateSize: () => 38,", "estimateSize: () => 72,")
+t = (src / hm).read_text(encoding="utf-8")
+t = t.replace("Array.from(rooms)", "Array.from(rooms).filter((r) => !(ct.roomToAlias.read.get(r) ?? '').startsWith('#saturn-statuses'))")
+(src / hm).write_text(t, encoding="utf-8")
+sub("src/app/pages/client/home/useHomeRooms.ts",
+    "useOrphanRooms(ct, allRoomsAtom, mDirects, roomToParents)",
+    "useOrphanRooms(ct, allRoomsAtom, mDirects.size >= 0 ? NO_DIRECTS : mDirects, roomToParents)")
+sub("src/app/pages/client/home/useHomeRooms.ts",
+    "export const useHomeRooms = () => {",
+    "// Сатурн: личные чаты показываем вместе с группами, как в привычных мессенджерах\nconst NO_DIRECTS = new Set<string>();\nexport const useHomeRooms = () => {")
+sub("src/app/pages/client/SidebarNav.tsx", "    <Sidebar>", "    <Sidebar className=\"saturn-sidebar\">")
+css = (WEB / "src/saturn.css").read_text(encoding="utf-8")
+idx2 = src / "index.html"
+idx2.write_text(idx2.read_text(encoding="utf-8").replace("</head>", "<style>" + css + "</style>\n</head>", 1), encoding="utf-8")
+
 # «Очистить историю» в меню чата
 shutil.copy(WEB / "src/ClearHistory.tsx", src / "src/app/features/room/ClearHistory.tsx")
 rvh = "src/app/features/room/RoomViewHeader.tsx"

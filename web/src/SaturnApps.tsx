@@ -351,6 +351,14 @@ function AppNavItem({ icon, label, onClick }: { icon: string; label: string; onC
 
 export function SaturnAppsNav() {
   const [open, setOpen] = useState<'ai' | 'yt'>();
+  useEffect(() => {
+    const h = (e: Event) => {
+      const what = (e as CustomEvent).detail;
+      if (what === 'ai' || what === 'yt') setOpen(what);
+    };
+    window.addEventListener('saturn-open', h);
+    return () => window.removeEventListener('saturn-open', h);
+  }, []);
   return (
     <>
       <AppNavItem icon={Icons.Bulb as unknown as string} label="ИИ-помощник" onClick={() => setOpen('ai')} />

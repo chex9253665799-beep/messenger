@@ -1,0 +1,491 @@
+/*
+Сатурн: мобильная оболочка главного экрана —
+поиск, кнопка «новый чат», меню ⋮, нижние вкладки «Чаты · Статус · Сообщества · Звонки».
+SPDX-License-Identifier: AGPL-3.0-only
+*/
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSetAtom } from 'jotai';
+import { Box, Icon, Icons, MenuItem, Text } from 'folds';
+import { useClient } from '../../../hooks/useClient';
+import {
+  getDirectCreatePath,
+  getDirectRoomPath,
+  getHomePath,
+  getInboxPath,
+  getSpacePath,
+} from '../../pathUtils';
+import { useOpenCreateRoomModal } from '../../../state/hooks/createRoomModal';
+import { useOpenCreateSpaceModal } from '../../../state/hooks/createSpaceModal';
+import { useSpaces } from '../../../state/hooks/roomList';
+import { allRoomsAtom } from '../../../state/room-list/roomList';
+import { useDirectRooms } from '../direct/useDirectRooms';
+import { useRoomHeroes } from '../../../hooks/storage/useRoomHeros';
+import { useGetRoomName } from '../../../hooks/storage/useGetRoomName';
+import { Settings, SettingsPages } from '../../../features/settings';
+import { Modal500 } from '../../../components/Modal500';
+import { searchModalAtom } from '../../../state/searchModal';
+
+const PURPLE = '#7C4DFF';
+type PanelId = 'status' | 'communities' | 'calls';
+
+export const saturnOpen = (what: string) =>
+  window.dispatchEvent(new CustomEvent('saturn-open', { detail: what }));
+
+/* ---------- пункты меню ⋮ ---------- */
+export function SaturnMenuItems({ requestClose }: { requestClose: () => void }) {
+  const navigate = useNavigate();
+  const openCreateRoom = useOpenCreateRoomModal();
+  const item = (label: string, icon: unknown, onClick: () => void) => (
+    <MenuItem
+      size="300"
+      radii="300"
+      after={<Icon size="100" src={icon as never} />}
+      onClick={() => {
+        requestClose();
+        onClick();
+      }}
+    >
+      <Text style={{ flexGrow: 1 }} as="span" size="T300" truncate>
+        {label}
+      </Text>
+    </MenuItem>
+  );
+  return (
+    <>
+      {item('Новый чат', Icons.Message, () => navigate(getDirectCreatePath()))}
+      {item('Новая группа', Icons.HashPlus, () => openCreateRoom())}
+      {item('Связанные устройства', Icons.Monitor, () => saturnOpen('devices'))}
+      {item('Уведомления', Icons.Bell, () => navigate(getInboxPath()))}
+      {item('ИИ-помощник', Icons.Bulb, () => saturnOpen('ai'))}
+      {item('YouTube', Icons.Play, () => saturnOpen('yt'))}
+      {item('Настройки', Icons.Setting, () => saturnOpen('settings'))}
+    </>
+  );
+}
+
+/* ---------- общий каркас окна ---------- */
+function Panel({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
+  return (
+    <div className="saturn-panel">
+      <div className="saturn-panel-head">
+        <button type="button" className="saturn-back" onClick={onClose} aria-label="Назад">
+          ←
+        </button>
+        <div style={{ fontSize: 20, fontWeight: 700 }}>{title}</div>
+      </div>
+      <div className="saturn-panel-body">{children}</div>
+    </div>
+  );
+}
+
+const initials = (s: string) => (s.replace(/^[@#!]/, '').trim()[0] ?? '?').toUpperCase();
+const COLORS = ['#7C4DFF', '#E05BD0', '#FF9A4D', '#2FB5A4', '#4D8BFF', '#E5484D'];
+const colorFor = (s: string) => COLORS[Math.abs([...s].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)) % COLORS.length];
+
+function Letter({ name, size = 48, ring }: { name: string; size?: number; ring?: boolean }) {
+  return (
+    <div
+      style={{
+        width: size,
+        height: size,
+        borderRadius: '50%',
+        background: colorFor(name),
+        color: '#fff',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontWeight: 700,
+        fontSize: size / 2.4,
+        flexShrink: 0,
+        boxShadow: ring ? `0 0 0 3px #fff, 0 0 0 5px ${PURPLE}` : undefined,
+      }}
+    >
+      {initials(name)}
+    </div>
+  );
+}
+
+/* ---------- Сообщества ---------- */
+function CommunitiesPanel({ onClose }: { onClose: () => void }) {
+  const ct = useClient();
+  const navigate = useNavigate();
+  const spaces = useSpaces(ct, allRoomsAtom);
+  const getName = useGetRoomName(useRoomHeroes());
+  const openCreateSpace = useOpenCreateSpaceModal();
+  return (
+    <Panel title="Сообщества" onClose={onClose}>
+      <button type="button" className="saturn-row" onClick={() => openCreateSpace()}>
+        <div className="saturn-icon-circle">
+          <Icon src={Icons.SpacePlus} />
+        </div>
+        <div>
+          <div className="saturn-row-title">Новое сообщество</div>
+          <div className="saturn-row-sub">Объедините несколько групп — например, «Офис» и его чаты</div>
+        </div>
+      </button>
+      <div className="saturn-section">Ваши сообщества</div>
+      {spaces.length === 0 && <div className="saturn-empty">Пока нет сообществ</div>}
+      {spaces.map((id: string) => {
+        const name = getName(id) ?? 'Сообщество';
+        return (
+          <button type="button" key={id} className="saturn-row" onClick={() => navigate(getSpacePath(ct.roomToAlias.read.get(id) ?? id))}>
+            <Letter name={name} />
+            <div className="saturn-row-title">{name}</div>
+          </button>
+        );
+      })}
+    </Panel>
+  );
+}
+
+/* ---------- Звонки ---------- */
+function CallsPanel({ onClose }: { onClose: () => void }) {
+  const ct = useClient();
+  const navigate = useNavigate();
+  const dms = useDirectRooms();
+  const getName = useGetRoomName(useRoomHeroes());
+  return (
+    <Panel title="Звонки" onClose={onClose}>
+      <div className="saturn-note">
+        Аудио- и видеозвонки включатся после переноса «Сатурна» на свой сервер (VPS или офисный ПК).
+        Пока можно открыть чат с человеком и записать голосовое или кружок.
+      </div>
+      <div className="saturn-section">Контакты</div>
+      {dms.length === 0 && <div className="saturn-empty">Нет личных чатов</div>}
+      {dms.map((id: string) => {
+        const name = getName(id) ?? 'Контакт';
+        return (
+          <button type="button" key={id} className="saturn-row" onClick={() => navigate(getDirectRoomPath(ct.roomToAlias.read.get(id) ?? id))}>
+            <Letter name={name} />
+            <div className="saturn-row-title" style={{ flex: 1 }}>
+              {name}
+            </div>
+            <Icon src={Icons.Phone} />
+          </button>
+        );
+      })}
+    </Panel>
+  );
+}
+
+/* ---------- Статусы (24 часа) ---------- */
+type StatusItem = { id: string; sender: string; ts: number; text?: string; mxc?: string };
+type Who = { name: string };
+
+function useApi() {
+  const ct = useClient();
+  const s = ct.session;
+  const api = useCallback(
+    async (method: string, path: string, body?: unknown, raw?: Blob, ctype?: string) => {
+      const r = await fetch(`${s.baseUrl}${path}`, {
+        method,
+        headers: {
+          Authorization: `Bearer ${s.accessToken}`,
+          ...(raw ? { 'Content-Type': ctype ?? 'application/octet-stream' } : {}),
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: raw ?? (body ? JSON.stringify(body) : undefined),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(data.error || String(r.status)), { status: r.status });
+      return data;
+    },
+    [s]
+  );
+  return { api, session: s };
+}
+
+const STATUS_ALIAS = 'saturn-statuses';
+
+async function statusRoom(api: ReturnType<typeof useApi>['api'], userId: string): Promise<string> {
+  const server = userId.split(':').slice(1).join(':');
+  const alias = `#${STATUS_ALIAS}:${server}`;
+  let roomId: string | undefined;
+  try {
+    roomId = (await api('GET', `/_matrix/client/v3/directory/room/${encodeURIComponent(alias)}`)).room_id;
+  } catch {
+    const created = await api('POST', '/_matrix/client/v3/createRoom', {
+      room_alias_name: STATUS_ALIAS,
+      name: 'Статусы',
+      topic: 'Статусы пользователей «Сатурна». Видны всем на сервере, показываются 24 часа.',
+      preset: 'public_chat',
+      visibility: 'private',
+      creation_content: { 'm.federate': false },
+      power_level_content_override: { events_default: 0 },
+    });
+    return created.room_id;
+  }
+  await api('POST', `/_matrix/client/v3/join/${encodeURIComponent(roomId!)}`, {});
+  return roomId!;
+}
+
+function MediaImg({ mxc, style }: { mxc: string; style?: React.CSSProperties }) {
+  const { session } = useApi();
+  const [src, setSrc] = useState<string>();
+  useEffect(() => {
+    let url: string | undefined;
+    const m = mxc.match(/^mxc:\/\/([^/]+)\/(.+)$/);
+    if (!m) return undefined;
+    fetch(`${session.baseUrl}/_matrix/client/v1/media/download/${m[1]}/${m[2]}`, {
+      headers: { Authorization: `Bearer ${session.accessToken}` },
+    })
+      .then((r) => r.blob())
+      .then((b) => {
+        url = URL.createObjectURL(b);
+        setSrc(url);
+      })
+      .catch(() => undefined);
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [mxc, session]);
+  return src ? <img alt="" src={src} style={style} /> : <div style={{ ...style, background: '#222' }} />;
+}
+
+function StatusViewer({ items, who, onClose }: { items: StatusItem[]; who: Who; onClose: () => void }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = window.setTimeout(() => (i + 1 < items.length ? setI(i + 1) : onClose()), 5000);
+    return () => window.clearTimeout(t);
+  }, [i, items.length, onClose]);
+  const it = items[i];
+  return (
+    <div className="saturn-viewer" onClick={() => (i + 1 < items.length ? setI(i + 1) : onClose())} role="presentation">
+      <div style={{ display: 'flex', gap: 4, padding: 10 }}>
+        {items.map((x, k) => (
+          <div key={x.id} style={{ flex: 1, height: 3, borderRadius: 2, background: k <= i ? '#fff' : 'rgba(255,255,255,.35)' }} />
+        ))}
+      </div>
+      <div style={{ color: '#fff', padding: '0 14px', fontWeight: 700 }}>
+        {who.name} · {new Date(it.ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+      </div>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+        {it.mxc ? (
+          <MediaImg mxc={it.mxc} style={{ maxWidth: '100%', maxHeight: '80vh', borderRadius: 12 }} />
+        ) : (
+          <div style={{ color: '#fff', fontSize: 28, fontWeight: 700, textAlign: 'center', lineHeight: 1.3 }}>{it.text}</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function StatusPanel({ onClose }: { onClose: () => void }) {
+  const { api, session } = useApi();
+  const [room, setRoom] = useState<string>();
+  const [items, setItems] = useState<StatusItem[]>([]);
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<string>();
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const rid = room ?? (await statusRoom(api, session.userId));
+      setRoom(rid);
+      const res = await api('GET', `/_matrix/client/v3/rooms/${encodeURIComponent(rid)}/messages?dir=b&limit=200`);
+      const since = Date.now() - 24 * 3600 * 1000;
+      const list: StatusItem[] = (res.chunk ?? [])
+        .filter((e: any) => e.type === 'm.room.message' && e.origin_server_ts > since && e.content?.msgtype)
+        .map((e: any) => ({
+          id: e.event_id,
+          sender: e.sender,
+          ts: e.origin_server_ts,
+          text: e.content.msgtype === 'm.text' ? e.content.body : undefined,
+          mxc: e.content.msgtype === 'm.image' ? e.content.url : undefined,
+        }))
+        .reverse();
+      setItems(list);
+      const senders = Array.from(new Set(list.map((x) => x.sender)));
+      const nm: Record<string, string> = {};
+      await Promise.all(
+        senders.map(async (u) => {
+          try {
+            nm[u] = (await api('GET', `/_matrix/client/v3/profile/${encodeURIComponent(u)}`)).displayname || u.split(':')[0].slice(1);
+          } catch {
+            nm[u] = u.split(':')[0].slice(1);
+          }
+        })
+      );
+      setNames(nm);
+    } catch (e) {
+      setError('Не удалось загрузить статусы.');
+    }
+  }, [api, room, session.userId]);
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const send = async (content: Record<string, unknown>) => {
+    if (!room) return;
+    setBusy(true);
+    try {
+      await api('PUT', `/_matrix/client/v3/rooms/${encodeURIComponent(room)}/send/m.room.message/st${Date.now()}`, content);
+      await load();
+    } catch {
+      setError('Не удалось опубликовать статус.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const addPhoto = async (f?: File) => {
+    if (!f) return;
+    setBusy(true);
+    try {
+      const up = await api('POST', `/_matrix/media/v3/upload?filename=${encodeURIComponent(f.name)}`, undefined, f, f.type);
+      await send({ msgtype: 'm.image', body: 'Статус', url: up.content_uri, info: { mimetype: f.type, size: f.size } });
+    } catch {
+      setError('Не удалось загрузить фото.');
+      setBusy(false);
+    }
+  };
+
+  const addText = () => {
+    const t = window.prompt('Текст статуса');
+    if (t && t.trim()) send({ msgtype: 'm.text', body: t.trim() });
+  };
+
+  const bySender = new Map<string, StatusItem[]>();
+  items.forEach((x) => bySender.set(x.sender, [...(bySender.get(x.sender) ?? []), x]));
+  const mine = bySender.get(session.userId) ?? [];
+  const others = Array.from(bySender.entries()).filter(([u]) => u !== session.userId);
+  const fmt = (ts: number) => {
+    const d = new Date(ts);
+    const today = new Date().toDateString() === d.toDateString();
+    return `${today ? 'Сегодня' : 'Вчера'}, ${d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`;
+  };
+  const viewing = view ? bySender.get(view) : undefined;
+
+  return (
+    <Panel title="Статус" onClose={onClose}>
+      <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => addPhoto(e.target.files?.[0])} />
+      <button type="button" className="saturn-row" onClick={() => (mine.length ? setView(session.userId) : fileRef.current?.click())}>
+        <div style={{ position: 'relative' }}>
+          <Letter name={names[session.userId] ?? session.userId.slice(1)} ring={mine.length > 0} />
+          <div className="saturn-plus">+</div>
+        </div>
+        <div>
+          <div className="saturn-row-title">{mine.length ? 'Мой статус' : 'Добавить статус'}</div>
+          <div className="saturn-row-sub">{mine.length ? fmt(mine[mine.length - 1].ts) : 'Фото или текст на 24 часа'}</div>
+        </div>
+      </button>
+      {error && <div className="saturn-empty" style={{ color: '#e53935' }}>{error}</div>}
+      {busy && <div className="saturn-empty">Публикую…</div>}
+      <div className="saturn-section">Последние</div>
+      {others.length === 0 && <div className="saturn-empty">Пока никто не публиковал статусы</div>}
+      {others.map(([u, list]) => (
+        <button type="button" key={u} className="saturn-row" onClick={() => setView(u)}>
+          <Letter name={names[u] ?? u} ring />
+          <div>
+            <div className="saturn-row-title">{names[u] ?? u}</div>
+            <div className="saturn-row-sub">{fmt(list[list.length - 1].ts)}</div>
+          </div>
+        </button>
+      ))}
+      <div className="saturn-note" style={{ marginTop: 16 }}>
+        🔒 Статусы видят только пользователи вашего сервера «Сатурн».
+      </div>
+      <div className="saturn-fab-group">
+        <button type="button" className="saturn-fab small" onClick={addText} aria-label="Текстовый статус">
+          <Icon src={Icons.Pencil} />
+        </button>
+        <button type="button" className="saturn-fab" onClick={() => fileRef.current?.click()} aria-label="Фото-статус">
+          <Icon src={Icons.Photo} />
+        </button>
+      </div>
+      {viewing && view && <StatusViewer items={viewing} who={{ name: names[view] ?? view }} onClose={() => setView(undefined)} />}
+    </Panel>
+  );
+}
+
+/* ---------- главный экран: поиск, FAB, нижние вкладки ---------- */
+export function SaturnHomeExtras() {
+  const navigate = useNavigate();
+  const openCreateRoom = useOpenCreateRoomModal();
+  const setSearch = useSetAtom(searchModalAtom);
+  const [panel, setPanel] = useState<PanelId>();
+  const [settings, setSettings] = useState<SettingsPages | undefined>();
+  const [fabMenu, setFabMenu] = useState(false);
+
+  useEffect(() => {
+    document.body.classList.add('saturn-home');
+    const onOpen = (e: Event) => {
+      const what = (e as CustomEvent).detail;
+      if (what === 'settings') setSettings(SettingsPages.GeneralPage);
+      if (what === 'devices') setSettings(SettingsPages.DevicesPage);
+    };
+    window.addEventListener('saturn-open', onOpen);
+    return () => {
+      document.body.classList.remove('saturn-home');
+      window.removeEventListener('saturn-open', onOpen);
+    };
+  }, []);
+
+  return (
+    <>
+      <div style={{ padding: '4px 12px 8px' }}>
+        <button type="button" className="saturn-search" onClick={() => setSearch(true)}>
+          <Icon size="100" src={Icons.Search} />
+          <span>Поиск…</span>
+        </button>
+      </div>
+
+      <div className="saturn-fab-group saturn-mobile-only" style={{ bottom: 84 }}>
+        {fabMenu && (
+          <div className="saturn-fab-menu">
+            <button type="button" onClick={() => { setFabMenu(false); navigate(getDirectCreatePath()); }}>
+              Новый чат
+            </button>
+            <button type="button" onClick={() => { setFabMenu(false); openCreateRoom(); }}>
+              Новая группа
+            </button>
+          </div>
+        )}
+        <button type="button" className="saturn-fab" onClick={() => setFabMenu(!fabMenu)} aria-label="Новый чат">
+          <Icon src={fabMenu ? Icons.Cross : Icons.Plus} />
+        </button>
+      </div>
+
+      <nav className="saturn-tabs saturn-mobile-only">
+        {[
+          { id: undefined, label: 'Чаты', icon: Icons.Message },
+          { id: 'status', label: 'Статус', icon: Icons.Photo },
+          { id: 'communities', label: 'Сообщества', icon: Icons.Space },
+          { id: 'calls', label: 'Звонки', icon: Icons.Phone },
+        ].map((t) => (
+          <button
+            type="button"
+            key={t.label}
+            className={panel === t.id ? 'active' : ''}
+            onClick={() => {
+              setFabMenu(false);
+              setPanel(t.id as PanelId | undefined);
+              if (!t.id) navigate(getHomePath());
+            }}
+          >
+            <span className="pill">
+              <Icon size="200" src={t.icon} filled={panel === t.id} />
+            </span>
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      {panel === 'status' && <StatusPanel onClose={() => setPanel(undefined)} />}
+      {panel === 'communities' && <CommunitiesPanel onClose={() => setPanel(undefined)} />}
+      {panel === 'calls' && <CallsPanel onClose={() => setPanel(undefined)} />}
+
+      {settings !== undefined && (
+        <Modal500 requestClose={() => setSettings(undefined)}>
+          <Settings initialPage={settings} requestClose={() => setSettings(undefined)} />
+        </Modal500>
+      )}
+      <Box style={{ height: 70 }} className="saturn-mobile-only" />
+    </>
+  );
+}
