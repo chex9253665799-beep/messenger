@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 import React, { useEffect, useState } from 'react';
 import { Box, Text } from 'folds';
 import { useClient } from '../../hooks/useClient';
+import { SaturnTicks } from '../room/message/SaturnTicks';
 
 type Ev = {
   type: string;
@@ -102,7 +103,7 @@ export function ChatPreviewRows({
       </Box>
       {event && (
         <Text as="span" size="T300" priority="300" truncate>
-          {mine ? '✓ ' : ''}
+          {mine && <><SaturnTicks roomId={roomId} ts={event.origin_server_ts} />{' '}</>}
           {text}
         </Text>
       )}

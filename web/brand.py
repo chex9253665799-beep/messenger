@@ -536,6 +536,37 @@ for f_, a_, b_ in [
 ]:
     sub(f_, a_, b_, False)
 
+# Галочки у своих сообщений: ✓ отправлено, ✓✓ прочитано
+shutil.copy(WEB / "src/SaturnTicks.tsx", src / "src/app/features/room/message/SaturnTicks.tsx")
+t = (src / msg).read_text(encoding="utf-8")
+old_t = """          time={
+            <Time
+              ts={event.origin_server_ts}
+              compact={messageLayout === MessageLayout.Compact}
+              hour24Clock={hour24Clock}
+              dateFormatString={dateFormatString}
+            />
+          }"""
+if old_t in t:
+    t = t.replace(old_t, """          time={
+            <>
+            <Time
+              ts={event.origin_server_ts}
+              compact={messageLayout === MessageLayout.Compact}
+              hour24Clock={hour24Clock}
+              dateFormatString={dateFormatString}
+            />
+            {senderId === ct.session.userId && (
+              <SaturnTicks roomId={roomId} ts={event.origin_server_ts} threadId={threadId} />
+            )}
+            </>
+          }""", 1)
+    k = t.find("\nimport ")
+    t = t[:k] + "\nimport { SaturnTicks } from './SaturnTicks';" + t[k:]
+    (src / msg).write_text(t, encoding="utf-8")
+else:
+    problems.append("Message.tsx: галочки не добавлены")
+
 # ===== Главный экран: без «Войти по адресу», «Новая группа», светлый фон с Сатурном =====
 t = (src / hm).read_text(encoding="utf-8")
 a = t.find("              <UseStateProvider initial={false}>", t.find("<PageNav"))
