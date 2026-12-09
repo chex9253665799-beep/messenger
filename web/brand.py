@@ -420,6 +420,24 @@ sub(wpp, "        <PageHeroSection>", """        <div style={{ position: 'relati
         <PageHeroSection style={{ position: 'relative' }}>""")
 sub(wpp, "        </PageHeroSection>", "        </PageHeroSection>\n        </div>")
 
+# Меню сообщения открывается и обычным нажатием на сообщение (как в Telegram), не только правой кнопкой
+t = (src / msg).read_text(encoding="utf-8")
+t = t.replace("    const handleOpenMenu: MouseEventHandler<HTMLButtonElement> = (evt) => {",
+    """    const saturnClick: MouseEventHandler<HTMLDivElement> = (evt) => {
+      const el = evt.target as HTMLElement;
+      if (el.closest('a,button,img,video,audio,input,textarea,[role="button"],[role="menu"],[data-mx-spoiler]')) return;
+      handleContextMenu(evt);
+    };
+    const handleOpenMenu: MouseEventHandler<HTMLButtonElement> = (evt) => {""")
+n1 = t.count("saturnClick: MouseEventHandler")
+t = t.replace("""          <Box direction="Column" alignSelf="Start" style={{ maxWidth: '100%' }}>
+            {children}""", """          <Box direction="Column" alignSelf="Start" style={{ maxWidth: '100%', cursor: 'pointer' }} onClick={saturnClick}>
+            {children}""", 1)
+t = t.replace("<div onContextMenu={handleContextMenu}>{children}</div>", "<div onContextMenu={handleContextMenu} onClick={saturnClick}>{children}</div>", 1)
+if n1 != 2 or t.count("onClick={saturnClick}") != 2:
+    problems.append("Message.tsx: меню по нажатию не подключено")
+(src / msg).write_text(t, encoding="utf-8")
+
 # ===== Главный экран: без «Войти по адресу», «Новая группа», светлый фон с Сатурном =====
 t = (src / hm).read_text(encoding="utf-8")
 a = t.find("              <UseStateProvider initial={false}>", t.find("<PageNav"))
